@@ -27,6 +27,68 @@ test('scene waits for its pane, follows replacements and resizes without duplica
   assert.equal(f.document.querySelector('[data-lpp-scene]'), null)
 })
 
+test('global pages own the base color and release the scene on return to chat', async t => {
+  const f = fixture('<div class="host_centerCol"><main></main></div><aside data-sidebar-right-panel="fullscreen"></aside>'); t.after(f.close)
+  const client = f.mount(); client.apply(); t.after(client.dispose)
+  const scene = f.document.querySelector('[data-lpp-scene]')
+  const panel = f.document.querySelector('main')
+  const style = element => f.window.getComputedStyle(element)
+  for (const [dark, base] of [[false, '#f7f3e8'], [true, '#101d16']]) {
+    f.document.body.toggleAttribute('data-ds-dark-theme', dark); await f.flush()
+    panel.setAttribute('data-global-panel', 'true')
+    assert.equal(style(panel).getPropertyValue('--dsw-alias-bg-base').trim(), base)
+    assert.equal(style(scene).display, 'none')
+    panel.removeAttribute('data-global-panel')
+    assert.notEqual(style(scene).display, 'none')
+    assert.equal(style(f.document.querySelector('[data-sidebar-right-panel]')).getPropertyValue('--dsw-alias-bg-base').trim(), base)
+    assert.equal(f.document.querySelector('[data-lpp-scene]'), scene)
+  }
+})
+
+test('width-only notifications update breakpoints without measuring the footer or header', async t => {
+  const f = fixture(`<aside data-pane="sidebar"><div class="footArea"><div data-slot="sidebar.settings"></div></div></aside>
+    <main data-pane="conversation"><header><div data-conversation-header-leading></div></header></main>`)
+  t.after(f.close)
+  const client = f.mount(); client.apply(); t.after(client.dispose)
+  const side = f.document.querySelector('aside'), pane = f.document.querySelector('main')
+  const ro = f.observers.find(observer => observer.targets.has(side))
+  const notify = width => ro.callback([...ro.targets].map(target => ({
+    target, borderBoxSize: [{ inlineSize: target === pane ? 1000 - width : width, blockSize: 80 }],
+  })))
+  notify(280); await f.flush()
+  let reads = 0
+  for (const node of ro.targets) node.getBoundingClientRect = () => { reads++; return { width: 300, height: 80, bottom: 80, top: 0 } }
+  for (const width of [275, 190, 100]) { notify(width); await f.flush() }
+  assert.equal(reads, 0)
+  assert.equal(f.document.body.dataset.lppSidebarSize, 'rail')
+  assert.equal(f.document.body.dataset.lppSceneSize, 'medium')
+  assert.equal(f.document.querySelector('[data-skin-chrome="sidebar-width-rule"]').sheet.cssRules[0].style.getPropertyValue('--lpp-sidebar-width'), '')
+})
+
+test('top trim follows the native header through resizing, replacement and removal', async t => {
+  const f = fixture('<main data-pane="conversation"><header><div data-conversation-header-leading></div></header></main>')
+  t.after(f.close)
+  const pane = f.document.querySelector('main')
+  const header = pane.firstElementChild
+  rect(pane, { top: 40 })
+  rect(header, { top: 40, height: 48, bottom: 88 })
+  const client = f.mount(); client.apply(); await f.flush()
+  const rule = f.document.querySelector('[data-skin-chrome="sidebar-width-rule"]').sheet.cssRules[0]
+  const offset = () => rule.style.getPropertyValue('--lpp-conversation-header-bottom')
+  assert.equal(offset(), '48px')
+  const observer = f.observers.find(o => o.targets.has(header))
+  rect(header, { top: 40, height: 64, bottom: 104 })
+  observer.callback([{ target: header }]); await f.flush()
+  assert.equal(offset(), '64px')
+  const next = header.cloneNode(true)
+  rect(next, { top: 40, height: 36, bottom: 76 })
+  header.replaceWith(next); await f.flush()
+  assert.equal(observer.targets.has(header), false)
+  assert.equal(offset(), '36px')
+  next.remove(); await f.flush()
+  assert.equal(offset(), '0px')
+})
+
 test('layout ignores terminal, editor and backdrop mutations, batches structural changes in one frame', async t => {
   const f = fixture(); t.after(f.close)
   const main = f.document.querySelector('main'), side = f.document.querySelector('aside')
@@ -62,6 +124,17 @@ test('initialization failure rolls back, permits retry and preserves foreign suc
   assert.equal(f.document.querySelectorAll('[data-skin-owner]').length, 0)
 })
 
+test('the RC5 settings portal hides the stage and releases it on close', async t => {
+  const f = fixture(); t.after(f.close)
+  const client = f.mount(); client.apply()
+  const overlay = f.document.createElement('div')
+  overlay.innerHTML = '<div role="dialog" aria-modal="true" data-shortcut-modal="settings"><nav><div></div></nav></div>'
+  f.document.body.append(overlay); await f.flush()
+  assert.equal(f.document.body.hasAttribute('data-lpp-settings-open'), true)
+  overlay.remove(); await f.flush()
+  assert.equal(f.document.body.hasAttribute('data-lpp-settings-open'), false)
+})
+
 test('workspace hooks restore pre-existing values and do not erase later writes', async t => {
   const f = fixture('<aside data-pane="sidebar"><div role="tree"><div role="treeitem" aria-expanded="true" data-lpp-workspace-row="old"></div><div role="treeitem" aria-selected="true"></div></div></aside>'); t.after(f.close)
   const client = f.mount(); client.apply(); await f.flush()
@@ -79,12 +152,21 @@ test('customization supplies additive defaults, respects schedules, and restores
   let definition
   f.window.addEventListener('dsh:skin-customization-register-v2', e => { definition = e.detail.definition })
   const dispose = f.source('customization').installLppCustomization(root)
-  assert.equal(definition.settings.length, 6)
+  assert.equal(definition.settings.length, 12)
+  assert.ok(definition.settings.find(item => item.key === 'composerMode').options.some(item => item.value === 'bottom'))
   definition.apply({ values: {}, visibility: {} })
   assert.equal(root.dataset.lppArt, 'visible'); assert.equal(root.dataset.lppBackground, 'visible'); assert.equal(root.dataset.lppSettingsLayout, 'docked')
-  definition.apply({ values: { artwork: true, background: false, font: 'serif', centerSettings: true, composerMode: 'scroll' }, visibility: { sfwMode: false } })
+  definition.apply({ values: { artwork: true, background: false, font: 'serif', sidebarFont: 'prose', workspaceDensity: 'compact', nightReading: false, centerSettings: true, composerMode: 'scroll' }, visibility: { sfwMode: false } })
   assert.equal(root.dataset.lppArt, 'hidden'); assert.equal(root.dataset.lppFont, 'serif'); assert.equal(root.dataset.lppBackground, 'hidden'); assert.equal(root.dataset.lppSettingsLayout, 'centered')
+  assert.equal(root.dataset.lppSidebarFont, 'prose'); assert.equal(root.dataset.lppWorkspaceDensity, 'compact'); assert.equal(root.dataset.lppNightReading, 'off')
+  assert.equal(root.style.getPropertyValue('--lpp-message-brightness'), '80%')
+  definition.apply({ values: { messageBrightness: 59, plainProcess: true, sidebarGarland: false }, visibility: {} })
+  assert.equal(root.style.getPropertyValue('--lpp-message-brightness'), '60%')
+  assert.equal(root.dataset.lppPlainProcess, 'on')
+  assert.equal(root.dataset.lppSidebarGarland, 'hidden')
   root.setAttribute('data-lpp-background', 'successor'); dispose()
+  assert.equal(root.style.getPropertyValue('--lpp-message-brightness'), '')
+  assert.equal(root.hasAttribute('data-lpp-sidebar-garland'), false)
   assert.equal(root.dataset.lppFont, 'original'); assert.equal(root.dataset.lppBackground, 'successor'); assert.equal(root.hasAttribute('data-lpp-composer-mode'), false)
 })
 

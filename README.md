@@ -2,15 +2,16 @@
 
 [简体中文](./README.zh-CN.md)
 
-A standalone presentation-only skin for DeepSeek Harness Web UI. Version 0.2.0
-updates the original release to the current Lin Pianpian study design: matched
-waterside-library scenes, refined characters, embroidered composer rails and
-an osmanthus-decorated sidebar. No backend, model or tool behavior is changed.
+A standalone presentation-only skin for DeepSeek Harness Web UI. Version 0.3.0
+synchronizes the release with the current development revision: bottom-position
+composer support, twelve customization settings, osmanthus pending-signal tags,
+and Harness `0.2.2-rc.5` host adaptations. No backend, model or tool behavior
+is changed.
 
 ## Install or update
 
 **This repository is directly installable as a DeepSeek Harness Web plugin.**
-The package is `dsh-linpianpian-skin`, currently `0.2.0`. Host/browser bundles,
+The package is `dsh-linpianpian-skin`, currently `0.3.0`. Host/browser bundles,
 the Cordis patch and embedded artwork are included. Regular installation needs
 no build, Python, artwork generation or `prepare` script. Harness loads the
 plugin; this is not a standalone application.
@@ -71,7 +72,7 @@ Run in PowerShell, using your actual checkout path:
 ```powershell
 Set-Location 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin'
 pnpm pack --pack-destination .
-npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.2.0.tgz'
+npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.3.0.tgz'
 ```
 
 After version changes, use the filename printed by `pnpm pack`. Keep the archive
@@ -159,10 +160,10 @@ First-time installs do not need a remove step.
 To uninstall, use the same remove command and restart Harness. The original UI
 returns if no other skin is active.
 
-Installation verification (2026-09-20): Harness CLI `0.1.2-rc.1`, Node.js
-`24.16.0`, and pnpm `11.22.0`; directory and archive installs were checked
-separately under an isolated `DSH_HOME`, including automatic bundle registration
-and the installed browser file hash. All 29 tests in `pnpm check` passed.
+Installation verification (2026-12-04): Harness CLI `0.2.2-rc.5`, Node.js
+`24.16.0`, and pnpm `11.22.0`; an archive install into the isolated
+`skin-preview` profile passed, including automatic bundle registration and the
+installed runtime-file fingerprint. All 36 tests in `pnpm check` passed.
 This installation check did not launch a browser; follow step 4 to verify the UI.
 GitHub installation was not exercised in this check.
 
@@ -175,18 +176,38 @@ GitHub installation was not exercised in this check.
 - Complete osmanthus button frames, workspace ribbon, fine selected-session
   border, edge-aligned footer garland and a subdued sidebar mascot.
 - Pine/gold content-width grips that flow on hover and track the pointer during dragging.
-- Composer capsule/scroll modes, wide-table expansion, settings-navigation hints,
-  startup-error styling, reduced-motion support and lifecycle/performance guards.
+- Composer capsule/scroll/bottom modes, wide-table expansion, settings-navigation
+  hints, startup-error styling, reduced-motion support and lifecycle/performance
+  guards.
 - All assets are embedded; no runtime image requests, tracking or credential access.
 
 ## Customization and compatibility
 
-A compatible skin-manager exposes six settings: body font, background visibility,
-centered wide-screen settings, character visibility, scheduled quiet-art periods
-and composer display mode. Existing values use additive defaults.
+A compatible skin manager exposes twelve protocol-v2 settings (verified with
+`@smalltailqwq/dsh-client-ui-skin-deep-whale-manager@0.1.11`):
+
+| Setting | Default | Behavior |
+|---|---|---|
+| Light message background brightness | 80% | 60–100% in 1% steps; adjusts user and assistant message plates |
+| Plain process rows | Off | Removes process-row backing on the light theme |
+| Show sidebar garland | On | Hides the garland above the settings button and its placeholder |
+| Sidebar list font | Study original | Workspace and session names use the system font or match prose |
+| Workspace row density | Comfortable | Compact shrinks workspace rows and the ribbon for long lists |
+| Night scene dimming | On | Lowers ground reflection and character brightness in dark active chats |
+| Message body font | System default | Optional local Song serif; titles, code and the editor stay unchanged |
+| Show study background | On | Plain paper / pine-soot surfaces; characters stay independent |
+| Centered wide-screen settings | Off | Centers the settings pane on wide screens; narrow screens follow the host |
+| Show characters | On | Controls both decorative characters |
+| Quiet-art schedule | Disabled | Hides or shows characters by local time |
+| Composer display | Always | Empty capsule, hide on scroll up / show on down, or end-of-message only |
+
+While the sidebar is expanded, conversations that await authorization, review or
+reply show an osmanthus tag that persists when the garland is turned off.
+
+Existing values use additive defaults; no fonts or external images are downloaded.
 **dshmarket 1.45.1 alone does not implement this configuration interface.**
 
-The synchronized implementation was verified against Harness `0.1.2rc1` and Cordis
+The synchronized implementation was verified against Harness `0.2.2rc5` and Cordis
 `4.0.1` on the Web profile. The compatibility field records that verification,
 not a promise for every newer preview build. Recheck after host upgrades.
 

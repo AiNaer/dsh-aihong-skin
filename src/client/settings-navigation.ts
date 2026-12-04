@@ -4,7 +4,7 @@
  * Ported from dsh-deep-whale maid-atelier settings-navigation.ts (MIT,
  * Small-tailqwq)。宿主重建导航时由皮肤既有的设置 observer 重新 synchronize。
  */
-const NAV_SELECTOR = "[data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] > nav"
+const NAV_SELECTOR = "[role='dialog'][data-shortcut-modal='settings'] > nav, " + "[data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] > nav"
 const MORE_ATTRIBUTE = 'data-lpp-settings-more'
 
 interface SettingsNavigation {

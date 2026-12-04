@@ -67,8 +67,8 @@ body[data-dsh-linpianpian] {
   --dsw-alias-label-primary: #1f3a2d;
   --dsw-alias-label-primary-bluish: #2f4f3e;
   --dsw-alias-label-secondary: #4c6353;
-  --dsw-alias-label-tertiary: #6d7f6d;
-  --dsw-alias-label-caption: #87977f;
+  --dsw-alias-label-tertiary: #49604e;
+  --dsw-alias-label-caption: #506653;
   --dsw-alias-state-business-primary: #22603f;
   --dsw-alias-state-business-tertiary: rgba(34, 96, 63, 0.12);
   --dsw-alias-markdown-code-block: #eae6d2;
@@ -193,7 +193,7 @@ body[data-dsh-linpianpian] ::selection {
 }
 
 body[data-dsh-linpianpian] :focus-visible {
-  outline: 1px solid var(--lpp-gold);
+  outline: 2px solid var(--lpp-focus-ring, var(--lpp-pine-deep));
   outline-offset: 2px;
 }
 
@@ -240,6 +240,14 @@ body[data-dsh-linpianpian][data-lpp-dark-theme] [data-lpp-background-stage]::aft
   background:
     radial-gradient(130% 96% at 50% 38%, transparent 58%, rgba(3, 10, 6, 0.18) 100%),
     linear-gradient(180deg, rgba(3, 10, 6, 0.10), transparent 22%);
+}
+
+html:not([data-lpp-night-reading='off']) body[data-dsh-linpianpian][data-lpp-dark-theme][data-lpp-chat-active] [data-lpp-background-stage]::after {
+  background: radial-gradient(ellipse 78% 68% at 50% 95%, rgb(4 14 11 / 31%), transparent),
+    linear-gradient(to bottom, transparent 36%, rgb(4 12 10 / 10%));
+}
+html:not([data-lpp-night-reading='off']) body[data-dsh-linpianpian][data-lpp-dark-theme][data-lpp-chat-active] [data-lpp-character] {
+  opacity: .76;
 }
 
 /* ============ 4. 整窗描金内框 ============ */
@@ -375,12 +383,6 @@ body[data-dsh-linpianpian][data-lpp-chat-active] [data-lpp-character='right'] {
   opacity: 0.9;
 }
 
-/* 侧栏收成 rail：门框消失，左侧人物离场 */
-body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-lpp-character='left'] {
-  transform: translateX(-130%);
-  opacity: 0;
-}
-
 /* 夜色：人物降明度融入灯下 */
 body[data-dsh-linpianpian][data-lpp-dark-theme] [data-lpp-character] {
   filter:
@@ -414,7 +416,7 @@ body[data-dsh-linpianpian] [data-skin-chrome='bottom-trim'] {
 }
 
 body[data-dsh-linpianpian] [data-skin-chrome='top-trim'] {
-  top: 0;
+  top: var(--lpp-conversation-header-bottom, 0px);
   height: 56px;
   background: var(--lpp-art-trim-top) left top / auto 56px repeat-x;
   box-shadow: 0 6px 18px rgba(20, 40, 30, 0.22);
@@ -444,7 +446,7 @@ body[data-dsh-linpianpian] [data-skin-chrome='bottom-trim'] {
 /* 首页在场；活跃对话与设置打开时，檐口收起飞出画面 */
 body[data-dsh-linpianpian][data-lpp-chat-active] [data-skin-chrome='top-trim'],
 body[data-dsh-linpianpian][data-lpp-settings-open] [data-skin-chrome='top-trim'] {
-  transform: translateY(-102%);
+  transform: translateY(calc(-102% - var(--lpp-conversation-header-bottom, 0px)));
 }
 
 body[data-dsh-linpianpian][data-lpp-chat-active] [data-skin-chrome='bottom-trim'],
@@ -460,12 +462,9 @@ body[data-dsh-linpianpian][data-lpp-composer-motion] [data-skin-chrome='bottom-t
 /* ============ 7. 侧栏金丝线框与吉祥物 ============ */
 
 body[data-dsh-linpianpian] [data-skin-chrome='sidebar-frame'] {
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: absolute;
+  inset: 0;
   z-index: 4;
-  width: var(--lpp-sidebar-width, 0px);
-  height: 100vh;
   pointer-events: none;
   background:
     linear-gradient(90deg, var(--lpp-gold-hi), var(--lpp-gold), var(--lpp-gold-hi))
@@ -489,7 +488,7 @@ body[data-dsh-linpianpian] [data-skin-chrome='sidebar-mascot'] {
   bottom: var(--lpp-mascot-bottom, 62px);
   left: 50%;
   z-index: 0;
-  width: var(--lpp-mascot-width, 0px);
+  width: min(82%, 300px);
   transform: translateX(-50%);
   background: none;
   pointer-events: none;
@@ -515,6 +514,7 @@ body[data-dsh-linpianpian][data-lpp-settings-open] [data-skin-chrome='sidebar-ma
 /* ============ 8. 侧栏：黛青漆面瓷器 ============ */
 
 body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) {
+  --lpp-focus-ring: #e4cb90;
   --dsw-alias-label-primary: var(--lpp-ivory);
   --dsw-alias-label-secondary: #d5decb;
   --dsw-alias-label-tertiary: var(--lpp-ivory-dim);
@@ -537,7 +537,7 @@ body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) {
 }
 
 body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol'])
-  > div:not([data-skin-chrome='sidebar-mascot']) {
+  > div:not([data-skin-owner='linpianpian']) {
   background:
     radial-gradient(120% 30% at 50% 0%, rgba(168, 200, 178, 0.13), transparent 58%),
     var(--lpp-art-brocade) left top / 96px repeat,
@@ -547,13 +547,13 @@ body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol'])
 
 /* 内容层压在吉祥物之上：吉祥物自身不参与抬层，也不接底纹 */
 body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol'])
-  > :not([data-skin-chrome='sidebar-mascot']) {
+  > :not([data-skin-owner='linpianpian']) {
   position: relative;
   z-index: 1;
 }
 
 body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol'])
-  > :not(div):not([data-skin-chrome='sidebar-mascot']) {
+  > :not(div):not([data-skin-owner='linpianpian']) {
   background: transparent;
 }
 
@@ -573,7 +573,7 @@ body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) inp
 }
 
 body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) input::placeholder {
-  color: rgba(238, 240, 224, 0.52);
+  color: #d5decb;
 }
 
 body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) [class*='fade'] {
@@ -1318,7 +1318,7 @@ body[data-dsh-linpianpian][data-lpp-dark-theme] [data-composer-card] [data-compo
 body[data-dsh-linpianpian] [data-composer-card] textarea::placeholder,
 body[data-dsh-linpianpian] [data-composer-card] [data-composer-placeholder] {
   color: var(--lpp-ink-soft);
-  opacity: 0.7;
+  opacity: 1;
 }
 
 body[data-dsh-linpianpian] [data-composer-card] :is(button, [role='button']) {
@@ -1333,13 +1333,13 @@ body[data-dsh-linpianpian] [data-composer-card] button:hover:not(:disabled) {
 body[data-dsh-linpianpian] [data-composer-card] button[class*='primary'] {
   border: 1px solid var(--lpp-gold);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #3a8560, var(--lpp-pine-deep) 68%);
+  background: radial-gradient(circle at 35% 30%, #326b4b, #22523a 68%);
   color: #f6f3e4 !important;
   box-shadow: 0 3px 10px rgba(20, 40, 30, 0.3);
 }
 
 body[data-dsh-linpianpian] [data-composer-card] button[class*='primary']:hover:not(:disabled) {
-  background: radial-gradient(circle at 35% 30%, #459468, #2a7248 70%);
+  background: radial-gradient(circle at 35% 30%, #397552, #285d40 70%);
 }
 
 body[data-dsh-linpianpian] [data-composer-card] button[class*='primary']:disabled {
@@ -1352,8 +1352,8 @@ body[data-dsh-linpianpian] [data-phase='hero'] [data-composer-card] button[class
   padding: 0;
   border: 1px solid var(--lpp-gold);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fdfefa, var(--lpp-pine-bright));
-  color: var(--lpp-ink) !important;
+  background: radial-gradient(circle at 35% 30%, #fdfefa, #a8c8b2);
+  color: #1f3a2d !important;
   box-shadow: 0 3px 9px rgba(20, 40, 30, 0.2);
 }
 
@@ -1464,7 +1464,7 @@ body[data-dsh-linpianpian][data-lpp-dark-theme] :is([data-pane='conversation'], 
   color: var(--lpp-ivory);
 }
 
-body[data-dsh-linpianpian] :is([data-pane='conversation'], [class*='centerCol']) header[class*='header'] [class*='title']::after {
+body[data-dsh-linpianpian] :is([data-pane='conversation'], [class*='centerCol']) header[class*='header'] [class*='title']:not([class*='_titleRow'])::after {
   content: '';
   display: block;
   width: 34px;
@@ -1488,7 +1488,8 @@ body[data-dsh-linpianpian][data-lpp-dark-theme] [data-chat-flow] {
 /* 消息 footer（时间/耗时/操作钮）：压实在瓷面上，不发白 */
 body[data-dsh-linpianpian] [data-chat-flow] [class*='flowItem'] [class*='actions'] button {
   border: 1px solid var(--lpp-gold-line);
-  background: rgba(248, 245, 236, 0.88);
+  background: var(--lpp-paper-strong);
+  color: var(--lpp-ink);
 }
 
 /* 统计文字常驻显示（宿主默认悬浮才显现，浅色画底上等效于看不见） */
@@ -1503,6 +1504,15 @@ body[data-dsh-linpianpian] [data-chat-flow] :is([data-slot='conversation.chat.no
 
 body[data-dsh-linpianpian][data-lpp-dark-theme] [data-chat-flow] :is([data-slot='conversation.chat.node'], [data-question-key]) {
   color: var(--lpp-ivory);
+}
+
+/* Put captions that sit directly on the painted scene on their own paper. */
+body[data-dsh-linpianpian] [data-chat-flow] :is([class*='timeStart'], [class*='timeEnd']),
+body[data-dsh-linpianpian] [data-composer-stat] [class*='_pill'] {
+  color: var(--lpp-ink);
+  background-color: var(--lpp-paper-strong);
+  border-radius: 4px;
+  --dsw-alias-label-tertiary: var(--lpp-ink);
 }
 
 /* 用户气泡：折角便签 */
@@ -1935,8 +1945,8 @@ body[data-dsh-linpianpian] :is([role='dialog'], [role='menu'], [role='tooltip'],
   --dsw-alias-label-primary: #1f3a2d;
   --dsw-alias-label-primary-bluish: #2f4f3e;
   --dsw-alias-label-secondary: #4c6353;
-  --dsw-alias-label-tertiary: #6d7f6d;
-  --dsw-alias-label-caption: #87977f;
+  --dsw-alias-label-tertiary: #49604e;
+  --dsw-alias-label-caption: #506653;
   --dsw-alias-border-l1: rgba(201, 162, 74, 0.26);
   --dsw-alias-border-l2: rgba(201, 162, 74, 0.4);
   --dsw-alias-border-l3: rgba(31, 58, 45, 0.14);
@@ -2003,8 +2013,8 @@ body[data-dsh-linpianpian] [data-cordis-panel] {
   --dsw-alias-label-primary: #1f3a2d;
   --dsw-alias-label-primary-bluish: #2f4f3e;
   --dsw-alias-label-secondary: #4c6353;
-  --dsw-alias-label-tertiary: #6d7f6d;
-  --dsw-alias-label-caption: #87977f;
+  --dsw-alias-label-tertiary: #49604e;
+  --dsw-alias-label-caption: #506653;
   --dsw-alias-state-business-primary: #22603f;
   --dsw-alias-state-business-tertiary: rgba(47, 106, 94, 0.12);
   --dsw-alias-state-warn-tertiary: rgba(166, 68, 47, 0.12);
@@ -2100,8 +2110,8 @@ body[data-dsh-linpianpian] [data-question-key] {
   --dsw-alias-label-primary: var(--lpp-ink);
   --dsw-alias-label-primary-foreground: #f7f3e8;
   --dsw-alias-label-secondary: #4c6353;
-  --dsw-alias-label-tertiary: #6d7f6d;
-  --dsw-alias-label-caption: #87977f;
+  --dsw-alias-label-tertiary: #49604e;
+  --dsw-alias-label-caption: #506653;
   --dsw-alias-label-dimmed: var(--lpp-ink-soft);
   --dsw-alias-border-l1: rgba(201, 162, 74, 0.26);
   --dsw-alias-border-l2: rgba(201, 162, 74, 0.4);
@@ -2167,8 +2177,8 @@ body[data-dsh-linpianpian] [data-question-key] [class*='footer'] button:first-ch
 body[data-dsh-linpianpian] [data-testid='todo-panel'] {
   --dsw-alias-label-primary: var(--lpp-ink);
   --dsw-alias-label-secondary: #4c6353;
-  --dsw-alias-label-tertiary: #6d7f6d;
-  --dsw-alias-label-caption: #87977f;
+  --dsw-alias-label-tertiary: #49604e;
+  --dsw-alias-label-caption: #506653;
   border: 1px solid var(--lpp-gold-line);
   border-radius: 12px;
   background: var(--lpp-paper-strong);
@@ -2195,6 +2205,17 @@ body[data-dsh-linpianpian] :is([data-pane='details'], [class*='detailsCol']) {
 }
 
 /* ============ 19. 标题栏（桌面壳；web 无此元素，属预期） ============ */
+
+/* Electron samples this preload-owned span for the native caption glyphs.
+   Its menu lives in a shadow root and inherits the same caption palette. */
+html[data-windows-titlebar] body[data-dsh-linpianpian]
+  > span[style*='--dsw-specific-sidebar-fill'][style*='--dsw-alias-label-primary'],
+html[data-windows-titlebar] body[data-dsh-linpianpian] > [data-windows-menu] {
+  --dsw-alias-label-primary: #fbf6e2;
+  --dsw-alias-label-secondary: #f3eedd;
+  --dsw-alias-state-business-primary: #e4cb90;
+  --dsw-alias-interactive-bg-hover: rgb(255 248 224 / 16%);
+}
 
 body[data-dsh-linpianpian] [class*='titlebar'] {
   position: relative;
@@ -2810,7 +2831,7 @@ body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [role='presentation'
 }
 
 /* 类目可续滚时，底部一枚描金下滑提示 */
-body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] > nav[data-lpp-settings-more]::before {
+body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'], [data-shortcut-modal='settings']) > nav[data-lpp-settings-more]::before {
   content: '';
   position: absolute;
   bottom: 4px;
@@ -2827,7 +2848,7 @@ body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [role='presentation'
   pointer-events: none;
 }
 
-body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] > nav[data-lpp-settings-more]::after {
+body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'], [data-shortcut-modal='settings']) > nav[data-lpp-settings-more]::after {
   content: '';
   position: absolute;
   bottom: 12px;
@@ -2841,13 +2862,13 @@ body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [role='presentation'
   pointer-events: none;
 }
 
-body[data-dsh-linpianpian][data-lpp-dark-theme] [data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] > nav[data-lpp-settings-more]::before {
+body[data-dsh-linpianpian][data-lpp-dark-theme] :is([data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'], [data-shortcut-modal='settings']) > nav[data-lpp-settings-more]::before {
   border-color: rgba(207, 168, 86, 0.5);
   background: rgba(22, 37, 28, 0.66);
   box-shadow: 0 2px 6px rgba(3, 10, 6, 0.24), inset 0 1px rgba(255, 255, 255, 0.08);
 }
 
-body[data-dsh-linpianpian][data-lpp-dark-theme] [data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] > nav[data-lpp-settings-more]::after {
+body[data-dsh-linpianpian][data-lpp-dark-theme] :is([data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'], [data-shortcut-modal='settings']) > nav[data-lpp-settings-more]::after {
   border-color: var(--lpp-gold-hi);
 }
 
@@ -3087,6 +3108,19 @@ html:not([data-lpp-art='hidden']) body[data-dsh-linpianpian] [data-lpp-boot-erro
 body[data-dsh-linpianpian] :is([data-pane='conversation'], [class*='centerCol']) {
   position: relative;
 }
+/* The host reuses the center column for both conversation and global pages.
+   Keep the page base opaque, including sticky headers, nested detail panes and the fullscreen workbench. */
+body[data-dsh-linpianpian] :is([data-global-panel], [data-sidebar-right-panel]) {
+  --dsw-alias-bg-base: #f7f3e8;
+  background-color: var(--dsw-alias-bg-base);
+  color: var(--lpp-ink);
+}
+body[data-dsh-linpianpian][data-lpp-dark-theme] :is([data-global-panel], [data-sidebar-right-panel]) {
+  --dsw-alias-bg-base: #101d16;
+}
+body[data-dsh-linpianpian] [data-lpp-scene]:has(~ [data-global-panel]) {
+  display: none;
+}
 body[data-dsh-linpianpian] [data-lpp-scene] {
   position: absolute;
   inset: 0;
@@ -3191,6 +3225,56 @@ body[data-dsh-linpianpian] [data-phase='active'] > :has(> [data-conversation-scr
 @media (prefers-reduced-motion: reduce) {
   body[data-dsh-linpianpian] [data-phase='active'] > :has(> [data-conversation-scroll])
     > [data-width-handle]::before { animation: none !important; }
+}
+/* The onboarding primary action shares the generic dialog actions row. */
+body[data-dsh-linpianpian] [role='dialog'] [class*='_actions'] > button[class*='_primaryButton'] {
+  color: #fbf6e2;
+  background: #244535;
+  border-color: #ba954d;
+}
+body[data-dsh-linpianpian] [role='dialog'] [class*='_actions'] > button[class*='_primaryButton']:hover {
+  background: #305440;
+}
+body[data-dsh-linpianpian] [role='dialog'] [class*='_actions'] > button[class*='_primaryButton']:focus-visible {
+  outline: 2px solid var(--lpp-gold-deep);
+  outline-offset: 2px;
+}
+/* RC5 mounts settings in a body portal with a native four-cell grid. */
+body[data-dsh-linpianpian] [data-shortcut-modal='settings'][role='dialog'] {
+  background: var(--lpp-paper-strong);
+  color: var(--lpp-settings-text);
+  box-shadow: var(--lpp-shadow-card);
+}
+body[data-dsh-linpianpian] [data-shortcut-modal='settings'] > nav { position: relative; }
+@media (min-width: 1100px) and (min-height: 681px) {
+  body[data-dsh-linpianpian] [role='presentation']:has(> [data-shortcut-modal='settings']) {
+    justify-content: flex-start;
+  }
+  html[data-lpp-settings-layout='centered'] body[data-dsh-linpianpian]
+    [role='presentation']:has(> [data-shortcut-modal='settings']) { justify-content: center; }
+}
+body[data-dsh-linpianpian] [data-message-bubble] {
+  color: var(--lpp-ink);
+  background: var(--lpp-paper-strong);
+  border: 1px solid var(--lpp-gold-line);
+  border-radius: 10px 10px 4px 10px;
+}
+body[data-dsh-linpianpian]:not([data-lpp-dark-theme]) [data-message-bubble],
+body[data-dsh-linpianpian]:not([data-lpp-dark-theme])
+  [data-chat-flow-kind='assistant-step'] > * > * > * > div[class*='markdown'] {
+  background: color-mix(in srgb, var(--lpp-porcelain) var(--lpp-message-brightness, 80%), #706b5c);
+}
+/* Give process labels a paper backing against the painted scene. */
+body[data-dsh-linpianpian]:not([data-lpp-dark-theme])
+  :is([data-step-process-content] > [data-chat-anchor-key], [data-chat-flow-kind='turn-process'] [data-turn-process]) {
+  background: rgb(248 245 236 / 85%);
+  border-radius: 6px;
+}
+html[data-lpp-plain-process='on'] body[data-dsh-linpianpian]:not([data-lpp-dark-theme])
+  :is([data-step-process-content] > [data-chat-anchor-key], [data-chat-flow-kind='turn-process'] [data-turn-process]) {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 ${SIDEBAR_CSS}
 `

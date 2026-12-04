@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here.
 
+## 0.3.0 - 2026-12-04
+
+- Synchronize with development revision `e6454fc2`.
+- Add a main-composer module with bottom-position composer support: the editor
+  hides when the transcript scrolls away, restores itself for pending
+  approvals, reviews or replies, and yields focus to deliberate transcript
+  gestures.
+- Expand customization from six to twelve protocol-v2 settings, adding light
+  message-background brightness, plain process rows, sidebar garland
+  visibility, sidebar list font, workspace row density and night dimming.
+- Show osmanthus pending-signal tags for conversations that await approval,
+  review or reply, independent of the sidebar garland setting.
+- Adapt to Harness `0.2.2rc5` host markup: body-portal settings navigation,
+  native caption glyphs, the collapsed new-session action, desktop-renderer
+  geometry rules and sidebar-width-aware wide-table overlays.
+- Raise the recorded compatibility to Harness `0.2.2rc5`, verified with Cordis
+  `4.0.1` on the Web profile.
+
 ## 0.2.0 - 2026-09-20
 
 - Synchronize with development revision `81604d8`.

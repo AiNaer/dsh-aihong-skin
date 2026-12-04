@@ -163,6 +163,32 @@ test('built client mounts once, shares duplicate applies, and restores the page'
   dom.window.close()
 })
 
+test('desktop CSS art uses local object URLs until the final disposer', async () => {
+  const dom = new JSDOM('<body></body>', { url: 'dsh-app://app/', pretendToBeVisual: true, runScripts: 'outside-only' })
+  const { window } = dom
+  const urls = new Set()
+  window.URL.createObjectURL = blob => {
+    assert.ok(blob.size > 0)
+    assert.match(blob.type, /^image\//)
+    const url = `blob:dsh-app://app/${urls.size}`
+    urls.add(url)
+    return url
+  }
+  window.URL.revokeObjectURL = url => assert.ok(urls.delete(url))
+  let definition
+  window.__ModuleLoader__ = { load(value) { definition = value } }
+  window.eval(await readFile(CLIENT_BUNDLE, 'utf8'))
+  const client = definition.factory(() => { throw new Error('Unexpected dependency') })
+  const first = fakeContext(), second = fakeContext()
+  client.apply(first.context); client.apply(second.context)
+  assert.match(window.document.body.style.getPropertyValue('--lpp-paper-texture'), /blob:dsh-app:/)
+  first.dispose()
+  assert.ok(urls.size > 0)
+  second.dispose()
+  assert.equal(urls.size, 0)
+  dom.window.close()
+})
+
 test('mascot follows the footer through resizing, replacement and shared disposal', async () => {
   const dom = new JSDOM(`<!doctype html><html><head></head><body>
     <aside data-pane="sidebar" style="border-bottom: 2px solid">
@@ -215,7 +241,7 @@ test('mascot follows the footer through resizing, replacement and shared disposa
   resize(sidebar)
   await flush()
   assert.equal(bottom(), '70px')
-  assert.equal(geometry().getPropertyValue('--lpp-mascot-width'), '155.8px')
+  assert.equal(document.body.dataset.lppSidebarSize, 'narrow')
   sidebarBottom = 900
   footTop = 850
   window.dispatchEvent(new window.Event('resize'))
@@ -242,7 +268,6 @@ test('mascot follows the footer through resizing, replacement and shared disposa
 
   const oldSidebar = sidebar
   sidebar = sidebar.cloneNode(true)
-  sidebar.querySelector('[data-skin-chrome="sidebar-mascot"]').remove()
   const previousFoot = foot
   foot = sidebar.querySelector('[class*="footArea"]')
   footTop = 840
@@ -256,6 +281,7 @@ test('mascot follows the footer through resizing, replacement and shared disposa
   assert.equal(observer.targets.has(foot), true)
   assert.equal(sidebar.querySelectorAll('[data-skin-chrome="sidebar-mascot"]').length, 1)
   assert.equal(sidebar.querySelectorAll('[data-skin-chrome="sidebar-garland"]').length, 1, 'cloned ornaments are replaced, never duplicated')
+  assert.equal(sidebar.querySelectorAll(':scope > [data-skin-chrome="sidebar-frame"]').length, 1)
   assert.equal(foot.firstElementChild.dataset.skinChrome, 'sidebar-garland')
   assert.equal(foot.firstElementChild.getAttribute('aria-hidden'), 'true')
 

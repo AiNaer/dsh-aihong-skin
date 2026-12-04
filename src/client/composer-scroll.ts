@@ -8,6 +8,9 @@
  * 从不提交提示词、不创建会话。开关关闭（或皮肤管理器尚未投影状态）时，
  * 所有监听器保持惰性，不触碰任何座状态。
  */
+import { mainComposer, pendingSelector } from './main-composer'
+import { touches } from './dom-changes'
+
 const SCROLLPORT_SELECTOR = '[data-conversation-scroll]'
 const COMPOSER_SEAT_SELECTOR = '[data-composer-seat]'
 const CHAT_FLOW_SELECTOR = '[data-chat-flow]'
@@ -120,6 +123,7 @@ export function installLppComposerScroll(body: HTMLElement): () => void {
   }
   const write = (seat: HTMLElement, attribute: string, value: string | null): void => {
     if (!current()) return
+    if (seat.getAttribute(attribute) === value) return
     remember(seat)
     if (value === null) seat.removeAttribute(attribute)
     else seat.setAttribute(attribute, value)
@@ -142,6 +146,7 @@ export function installLppComposerScroll(body: HTMLElement): () => void {
     if (seat === null) return
     if (event.type === 'compositionstart') composing.add(seat)
     else composing.delete(seat)
+    scheduleBottom()
   }
 
   const blurSeat = (seat: HTMLElement): void => {
@@ -169,7 +174,74 @@ export function installLppComposerScroll(body: HTMLElement): () => void {
   // 在此之前的时间戳内，会话区滚动一律视为转发的草稿手势
   let seatGestureUntil = 0
 
+  let bottomSeat: HTMLElement | null = null
+  let bottomFlow: Element | null = null
+  let geometry: ResizeObserver | undefined
+  let structure: MutationObserver | undefined
+  let frame: number | undefined
+  const bottomMode = (): boolean => doc.documentElement.getAttribute(MODE_ATTRIBUTE) === 'bottom'
+  const syncBottom = (): void => {
+    if (!current() || !bottomMode()) return
+    const seat = mainComposer(doc)
+    const port = seat?.parentElement
+    const flow = port?.querySelector(CHAT_FLOW_SELECTOR) ?? null
+    if (seat !== bottomSeat || flow !== bottomFlow) {
+      geometry?.disconnect()
+      if (bottomSeat && bottomSeat !== seat) {
+        const snapshot = ownership.originals.get(bottomSeat)
+        if (snapshot) restoreSeat(bottomSeat, snapshot)
+        ownership.originals.delete(bottomSeat)
+      }
+      bottomSeat = seat
+      bottomFlow = flow
+      if (seat && port) {
+        geometry?.observe(port)
+        geometry?.observe(seat)
+        if (flow) geometry?.observe(flow)
+      }
+    }
+    if (!seat || !port) return
+    const editing = composing.has(seat) || seat.contains(doc.activeElement)
+      || seat.querySelector('[aria-expanded="true"],[data-state="open"]') !== null
+    const takeover = seat.querySelector(pendingSelector) !== null
+    const away = port.scrollHeight - port.scrollTop - port.clientHeight > BOTTOM_THRESHOLD
+    write(seat, HIDDEN_ATTRIBUTE, away && !editing && !takeover ? '' : null)
+  }
+  const scheduleBottom = (): void => {
+    if (!current() || !bottomMode() || frame !== undefined) return
+    frame = requestAnimationFrame(() => { frame = undefined; syncBottom() })
+  }
+  const stopBottom = (): void => {
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    frame = undefined
+    geometry?.disconnect()
+    structure?.disconnect()
+    bottomSeat = null
+    bottomFlow = null
+  }
+  const changeMode = (): void => {
+    stopBottom()
+    clearSeatStates()
+    ownership.originals.clear()
+    if (!bottomMode()) return
+    if (typeof ResizeObserver !== 'undefined') geometry ??= new ResizeObserver(scheduleBottom)
+    structure ??= new MutationObserver(records => {
+      const relevant = records.some(record => record.type === 'attributes'
+        || touches([...record.addedNodes, ...record.removedNodes],
+          `[data-phase],${SCROLLPORT_SELECTOR},${COMPOSER_SEAT_SELECTOR},${CHAT_FLOW_SELECTOR},${pendingSelector}`))
+      if (relevant) scheduleBottom()
+    })
+    structure.observe(body, { childList: true, subtree: true, attributes: true,
+      attributeFilter: ['data-phase', 'data-conversation-session', 'aria-expanded', 'data-state',
+        'data-approval-key', 'data-plan-review-key', 'data-question-key'] })
+    syncBottom()
+  }
+
   const onScroll = (event: Event): void => {
+    if (bottomMode()) {
+      if (event.target === bottomSeat?.parentElement) scheduleBottom()
+      return
+    }
     if (!current() || !scrollEnabled(doc)) return
     const scrollport = event.target
     if (!(scrollport instanceof HTMLElement) || !scrollport.matches(SCROLLPORT_SELECTOR)) return
@@ -191,7 +263,22 @@ export function installLppComposerScroll(body: HTMLElement): () => void {
   }
 
   const onWheel = (event: WheelEvent): void => {
-    if (!current() || !scrollEnabled(doc)) return
+    if (!current()) return
+    if (bottomMode()) {
+      // A deliberate gesture over the transcript relinquishes editor autofocus.
+      // Gestures inside the draft, attachments or a popup still belong to the editor.
+      const port = bottomSeat?.parentElement
+      const target = event.target
+      if (port && bottomSeat && target instanceof Element && port.contains(target)
+        && !bottomSeat.contains(target) && !composing.has(bottomSeat)
+        && !bottomSeat.querySelector('[aria-expanded="true"],[data-state="open"]')
+        && !wheelBelongsToNestedSurface(event, port) && event.deltaY < -SCROLL_THRESHOLD
+        && port.scrollTop > 0 && doc.activeElement?.matches('[data-composer-input], [contenteditable="true"], textarea')) {
+        blurSeat(bottomSeat)
+      }
+      return
+    }
+    if (!scrollEnabled(doc)) return
     // 先于 delta 阈值判断：触控板惯性尾段的小 delta 仍可能经宿主转发串到会话区
     if (wheelTargetsSeatDraft(event)) {
       seatGestureUntil = Date.now() + SEAT_GESTURE_WINDOW_MS
@@ -214,6 +301,7 @@ export function installLppComposerScroll(body: HTMLElement): () => void {
 
   const onFocusIn = (event: FocusEvent): void => {
     if (!current()) return
+    if (bottomMode()) { scheduleBottom(); return }
     const target = event.target
     if (!(target instanceof Element)) return
     const seat = target.closest<HTMLElement>(COMPOSER_SEAT_SELECTOR)
@@ -221,6 +309,7 @@ export function installLppComposerScroll(body: HTMLElement): () => void {
   }
 
   const onFocusOut = (event: FocusEvent): void => {
+    if (bottomMode()) { scheduleBottom(); return }
     const target = event.target
     if (!(target instanceof Element)) return
     const seat = target.closest<HTMLElement>(COMPOSER_SEAT_SELECTOR)
@@ -234,6 +323,7 @@ export function installLppComposerScroll(body: HTMLElement): () => void {
   let stateObserver: MutationObserver | undefined
   const dispose = (): void => {
     if (disposed) return
+    stopBottom()
     stateObserver?.disconnect()
     doc.removeEventListener('scroll', onScroll, true)
     doc.removeEventListener('wheel', onWheel, true)
@@ -252,12 +342,14 @@ export function installLppComposerScroll(body: HTMLElement): () => void {
   stateObserver = new MutationObserver((records) => {
     if (!current()) return
     if (!records.some(record => record.type === 'attributes' && record.attributeName === MODE_ATTRIBUTE)) return
-    if (!scrollEnabled(doc)) clearSeatStates()
+    changeMode()
   })
   stateObserver.observe(doc.documentElement, {
     attributes: true,
     attributeFilter: [MODE_ATTRIBUTE],
   })
+
+  if (bottomMode()) changeMode()
 
   // scroll 不冒泡；在 document 捕获仍能看到每个滚动口的事件，无需逐元素绑定生命周期
   doc.addEventListener('scroll', onScroll, true)

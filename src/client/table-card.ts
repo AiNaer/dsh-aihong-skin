@@ -115,6 +115,7 @@ function releaseControl(wrapper: HTMLElement, owner: symbol): void {
 }
 
 interface TableCardRuntime {
+  setSidebarWidth(width: number): void
   dispose(): void
 }
 
@@ -178,6 +179,7 @@ export function installLppTableCards(_ctx: Context): TableCardRuntime {
   const resizeTargets = new Map<Element, Set<HTMLElement>>()
   let observer: MutationObserver | undefined
   let resizeObserver: ResizeObserver | undefined
+  let sidebarWidth = 0
   let overlay: OverlayState | undefined
   const closingOverlays = new Map<HTMLDivElement, ReturnType<typeof setTimeout>>()
 
@@ -255,6 +257,7 @@ export function installLppTableCards(_ctx: Context): TableCardRuntime {
 
     const root = document.createElement('div')
     root.setAttribute(OVERLAY_ATTRIBUTE, '')
+    root.style.setProperty('--lpp-sidebar-width', `${sidebarWidth}px`)
     root.dataset.skinOwner = SKIN_OWNER
     root.setAttribute('role', 'dialog')
     root.setAttribute('aria-modal', 'true')
@@ -404,6 +407,11 @@ export function installLppTableCards(_ctx: Context): TableCardRuntime {
   }
 
   const runtime: TableCardRuntime = {
+    setSidebarWidth(width) {
+      if (sidebarWidth === width) return
+      sidebarWidth = width
+      overlay?.root.style.setProperty('--lpp-sidebar-width', `${width}px`)
+    },
     dispose(): void {
       closeOverlay(true)
       removeClosingOverlays()

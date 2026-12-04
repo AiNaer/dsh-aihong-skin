@@ -1,7 +1,6 @@
 /** Sidebar-only craft layers. Never style the settings dialog through its slot. */
 export const SIDEBAR_CSS = String.raw`
 body[data-dsh-linpianpian] [data-skin-chrome='sidebar-frame'] {
-  inset: 0 auto 0 0;
   background:
     var(--lpp-art-sidebar-corner-tl) 8px 8px / 72px 72px no-repeat,
     var(--lpp-art-sidebar-corner-tr) right 8px top 8px / 72px 72px no-repeat,
@@ -22,7 +21,7 @@ body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) {
 body[data-dsh-linpianpian][data-lpp-dark-theme] :is([data-pane='sidebar'], [class*='sidebarCol']) {
   background: linear-gradient(100deg,#0e1e16,#192e23 50%,#101f17);
 }
-body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) > div:not([data-skin-chrome='sidebar-mascot']) {
+body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) > div:not([data-skin-owner='linpianpian']) {
   background:
     linear-gradient(90deg,transparent,rgba(18,38,27,.86) 14%,rgba(18,38,27,.86) 86%,transparent),
     var(--lpp-art-brocade) 0 0 / 72px 72px repeat;
@@ -161,7 +160,7 @@ body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [class*='triggerRow'
   padding: 0;
   border: 0;
 }
-body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [class*='triggerRow'] > button,
+body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed]),
 body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > button,
 body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button {
   position: relative;
@@ -175,10 +174,10 @@ body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button {
   background: transparent;
   box-shadow: none;
 }
-body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [class*='triggerRow'] > button *,
+body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed]) *,
 body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > button *,
 body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button * { color: inherit !important; }
-body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [class*='triggerRow'] > button::before,
+body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed])::before,
 body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > button::before,
 body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button::before {
   content: '';
@@ -189,7 +188,7 @@ body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button::before 
     var(--lpp-art-sidebar-settings-right) right center / auto 44px no-repeat;
   pointer-events: none;
 }
-body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [class*='triggerRow'] > button::after,
+body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed])::after,
 body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > button::after,
 body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button::after {
   content: '';
@@ -199,14 +198,15 @@ body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button::after {
   background: var(--lpp-art-sidebar-settings-tile) left center / auto 44px repeat-x;
   pointer-events: none;
 }
-body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [class*='triggerRow'] > button:hover { filter: brightness(1.15); }
+body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed]):hover { filter: brightness(1.15); }
+html[data-lpp-sidebar-garland='hidden'] body[data-dsh-linpianpian] [data-skin-chrome='sidebar-garland'],
 body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-skin-chrome='sidebar-garland'],
-body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-slot='sidebar.settings'] > [class*='triggerRow'] > button::before,
-body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-slot='sidebar.settings'] > [class*='triggerRow'] > button::after,
+body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed])::before,
+body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed])::after,
 body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-slot='sidebar.settings'] > button::before,
 body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-slot='sidebar.settings'] > button::after { display: none; }
 body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] :is([data-pane='sidebar'], [class*='sidebarCol']) [class*='footArea'] { padding: 6px; }
-body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-slot='sidebar.settings'] > [class*='triggerRow'] > button {
+body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed]) {
   width: 36px;
   min-height: 36px;
   padding: 0;
@@ -214,8 +214,82 @@ body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-slot='sidebar.set
   border-radius: 50%;
   background: #142b20;
 }
+html[data-windows-titlebar] body[data-dsh-linpianpian]:has([data-sidebar-collapsed='true'])
+  [data-skin-chrome='sidebar-frame'] { display: none; }
+
+/* The collapsed New Session action becomes a fixed caption icon in RC5. */
+html[data-windows-titlebar] body[data-dsh-linpianpian] [class*='sidebarCol'] [class*='_root'][class*='_collapsed']
+  button[class*='_newSession'] {
+  position: fixed;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #fbf6e2 !important;
+  box-shadow: none;
+  filter: none;
+}
+html[data-windows-titlebar] body[data-dsh-linpianpian] [class*='sidebarCol'] [class*='_root'][class*='_collapsed']
+  button[class*='_newSession'] * { color: inherit !important; }
+html[data-windows-titlebar] body[data-dsh-linpianpian] [class*='sidebarCol'] [class*='_root'][class*='_collapsed']
+  button[class*='_newSession']:is(:hover, :focus-visible) { background: rgb(255 248 224 / 16%); }
+html[data-windows-titlebar] body[data-dsh-linpianpian] [class*='sidebarCol'] [class*='_root'][class*='_collapsed']
+  button[class*='_newSession']::before,
+html[data-windows-titlebar] body[data-dsh-linpianpian] [class*='sidebarCol'] [class*='_root'][class*='_collapsed']
+  button[class*='_newSession']::after { content: none; }
+
 body[data-dsh-linpianpian][data-lpp-viewport-resizing] [data-lpp-workspace-active]::after { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   body[data-dsh-linpianpian] [data-lpp-workspace-active]::after { animation: none; }
+}
+
+body[data-dsh-linpianpian] [data-skin-chrome='sidebar-garland'] { position: relative; }
+body[data-dsh-linpianpian] [data-skin-chrome='pending-tag'] {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #1f3a2d;
+  background: #f7f3e8;
+  border: 1px solid #c9a24a;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font: 13px/1.4 KaiTi, STKaiti, serif;
+  pointer-events: none;
+}
+body[data-dsh-linpianpian] [data-skin-chrome='pending-tag']:empty { display: none; }
+html[data-lpp-sidebar-garland='hidden'] body[data-dsh-linpianpian]:not([data-lpp-sidebar-size='rail'])
+  [data-skin-chrome='sidebar-garland'][data-pending] {
+  display: block;
+  aspect-ratio: auto;
+  height: 25px;
+  background: none;
+}
+html:is([data-lpp-sidebar-font='system'],[data-lpp-sidebar-font='prose']) body[data-dsh-linpianpian] :is([data-lpp-workspace-row],[data-lpp-session-row])
+  :is([class*='projectText'],[class*='title']) {
+  font-family: var(--lpp-list-font, system-ui, sans-serif);
+}
+html[data-lpp-sidebar-font='prose'][data-lpp-font='serif'] body[data-dsh-linpianpian] {
+  --lpp-list-font: 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif;
+}
+html[data-lpp-workspace-density='compact'] body[data-dsh-linpianpian] [data-lpp-workspace-row] {
+  box-sizing: border-box;
+  height: 28px;
+  min-height: 28px;
+  padding-block: 0;
+}
+html[data-lpp-workspace-density='compact'] body[data-dsh-linpianpian] [data-lpp-workspace-row] > :is([class*='folder'],[class*='chevron']) {
+  width: 24px; height: 24px; flex-basis: 24px;
+}
+html[data-lpp-workspace-density='compact'] body[data-dsh-linpianpian] [data-lpp-workspace-active]::before { inset-block: 0; background-size: auto 28px; }
+html[data-lpp-workspace-density='compact'] body[data-dsh-linpianpian] [data-lpp-workspace-active]::after {
+  inset: 0 34px 0 29px;
+  background-size: auto 28px;
 }
 `

@@ -27,6 +27,8 @@ import { DomLease, isLayoutNoise, touches } from './dom-changes'
 import { installLppComposerDismiss } from './composer-dismiss'
 import { installLppTerminalPerformance } from './terminal-performance'
 
+import { mainComposer, pendingLabel, pendingAttributes, pendingSelector } from './main-composer'
+
 const SKIN_OWNER = 'linpianpian'
 const SKIN_BODY_ATTRIBUTE = 'data-dsh-linpianpian'
 const SKIN_TITLE = '林翩翩 · DeepSeek Harness'
@@ -36,10 +38,13 @@ const INCOMPATIBLE_SKIN_ATTRIBUTE = 'data-dsh-maid-atelier'
 
 const SIDEBAR_COLUMN_SELECTOR = ":is([data-pane='sidebar'], [class*='sidebarCol'])"
 const CONVERSATION_PANE_SELECTOR = ":is([data-pane='conversation'], [class*='centerCol'])"
+const HEADER_LEADING_SELECTOR = '[data-conversation-header-leading]'
 const ACTIVE_PHASE_SELECTOR = "[data-phase='active']"
 const CHAT_FLOW_SELECTOR = '[data-chat-flow]'
 const DARK_THEME_ATTRIBUTE = 'data-ds-dark-theme'
+const PORTAL_SETTINGS = "[role='dialog'][aria-modal='true'][data-shortcut-modal='settings']"
 const SETTINGS_OPEN_SELECTOR =
+  PORTAL_SETTINGS + ", " +
   "[data-slot='sidebar.settings'] [role='dialog'], " +
   "[data-slot='sidebar.settings'] > :is(button, [role='button'])[aria-expanded='true']"
 
@@ -265,6 +270,20 @@ export function apply(ctx: Context): void {
   const setBody = (name: string, value: string | null): void => lease.attr(body, name, value)
   const flag = (name: string, value: boolean): void => setBody(name, value ? '' : null)
   const ownedNodes = new Set<Element>()
+  const artUrls: string[] = []
+  const setArt = (name: string, dataUrl: string): void => {
+    // The desktop renderer permits blob images. Short inherited CSS values avoid
+    // repeatedly resolving megabytes of base64 as the host changes grid widths.
+    let url = dataUrl
+    if (location.protocol === 'dsh-app:' && typeof URL.createObjectURL === 'function') {
+      const comma = dataUrl.indexOf(',')
+      const bytes = Uint8Array.from(atob(dataUrl.slice(comma + 1)), char => char.charCodeAt(0))
+      const type = dataUrl.slice(5, dataUrl.indexOf(';'))
+      url = URL.createObjectURL(new Blob([bytes], { type }))
+      artUrls.push(url)
+    }
+    lease.style(body, name, `url("${url}")`)
+  }
   const decoratedElements = new Set<HTMLElement>()
   const composerRails = new Map<HTMLElement, HTMLElement>()
   // Like maid-atelier's lace rail, this purely decorative layer follows host
@@ -300,8 +319,11 @@ export function apply(ctx: Context): void {
   let resizeObserver: ResizeObserver | undefined
   let observedSidebar: HTMLElement | undefined
   let observedSidebarFoot: HTMLElement | undefined
+  let observedHeader: HTMLElement | null = null
   let observedConversation: HTMLElement | undefined
   let mutationObserver: MutationObserver | undefined
+  let cardVisibilityObserver: MutationObserver | undefined
+  let watchedCardSeat: HTMLElement | null = null
   let themeColorObserver: MutationObserver | undefined
   let handleViewportResize: (() => void) | undefined
   let windowControlsOverlay: EventTarget | undefined
@@ -311,7 +333,7 @@ export function apply(ctx: Context): void {
   let disposeCustomization: (() => void) | undefined
   let disposeComposerCapsule: (() => void) | undefined
   let disposeComposerScroll: (() => void) | undefined
-  let tableCards: { dispose(): void } | undefined
+  let tableCards: ReturnType<typeof installLppTableCards> | undefined
   let settingsNavigation: { synchronize(): void, dispose(): void } | undefined
   let disposeBootError: (() => void) | undefined
   let disposeComposerDismiss: (() => void) | undefined
@@ -329,6 +351,7 @@ export function apply(ctx: Context): void {
     if (reconcileFrame !== undefined) cancelAnimationFrame(reconcileFrame)
     pending.clear()
     mutationObserver?.disconnect()
+    cardVisibilityObserver?.disconnect()
     themeColorObserver?.disconnect()
     resizeObserver?.disconnect()
     disposeComposerDismiss?.()
@@ -348,6 +371,7 @@ export function apply(ctx: Context): void {
     treeLease.release()
     lease.release()
     ownedNodes.forEach(element => element.remove())
+    for (const url of artUrls) URL.revokeObjectURL(url)
     composerRails.clear()
     if (document.title === SKIN_TITLE) document.title = originalTitle
   }
@@ -364,17 +388,14 @@ export function apply(ctx: Context): void {
     ownedNodes.add(style)
     document.head.append(style)
 
-    // Sidebar-coupled geometry goes into our own <style> rule instead of
-    // body.style: CSSOM mutations do not fire attribute mutations, so the
-    // host MutationObservers (and Chrome autofill's) stay quiet while the
-    // sidebar width is dragged frame by frame.
+    // Only vertical offsets belong in the shared geometry rule.
     const widthSheet = document.createElement('style')
     widthSheet.dataset.skinOwner = SKIN_OWNER
     widthSheet.dataset.skinChrome = 'sidebar-width-rule'
     ownedNodes.add(widthSheet)
     document.head.append(widthSheet)
     widthSheet.sheet!.insertRule(
-      'body[data-dsh-linpianpian] { --lpp-sidebar-width: 280px; --lpp-mascot-width: 230px; --lpp-mascot-bottom: 62px; }',
+      'body[data-dsh-linpianpian] { --lpp-mascot-bottom: 62px; }',
     )
     const widthRule = widthSheet.sheet!.cssRules[0] as CSSStyleRule
     const setGeometryVar = (name: string, value: string): void => {
@@ -412,7 +433,6 @@ export function apply(ctx: Context): void {
 
     const sidebarFrame = createSidebarFrame()
     ownedNodes.add(sidebarFrame)
-    body.append(sidebarFrame)
 
     const scene = document.createElement('div')
     scene.dataset.skinOwner = SKIN_OWNER
@@ -433,45 +453,54 @@ export function apply(ctx: Context): void {
     const garland = document.createElement('div')
     garland.dataset.skinOwner = SKIN_OWNER
     garland.dataset.skinChrome = 'sidebar-garland'
-    garland.setAttribute('aria-hidden', 'true')
+    const tag = document.createElement('span')
+    tag.dataset.skinOwner = SKIN_OWNER
+    tag.dataset.skinChrome = 'pending-tag'
+    tag.setAttribute('role', 'status')
+    garland.append(tag)
     ownedNodes.add(garland)
-    const ensureSidebarMascot = (): void => {
+    const ensureSidebarChrome = (): void => {
       const sidebar = document.querySelector<HTMLElement>(SIDEBAR_COLUMN_SELECTOR)
-      if (sidebar !== null && mascot.parentElement !== sidebar) {
-        sidebar.prepend(mascot)
+      if (!sidebar) {
+        for (const node of [sidebarFrame, mascot, garland]) node.remove()
+        return
       }
-      const foot = sidebar?.querySelector("[data-slot='sidebar.settings']")?.closest("[class*='footArea']")
-      // Host replacements can clone the old subtree, including its decoration.
-      sidebar?.querySelectorAll("[data-skin-owner='linpianpian'][data-skin-chrome='sidebar-garland']").forEach(node => {
-        if (node !== garland) node.remove()
-      })
+      // A host remount can clone the previous column, including our decorations.
+      for (const node of [sidebarFrame, mascot, garland]) {
+        sidebar.querySelectorAll(`[data-skin-owner="linpianpian"][data-skin-chrome="${node.dataset.skinChrome}"]`).forEach(copy => {
+          if (copy !== node) copy.remove()
+        })
+      }
+      if (mascot.parentElement !== sidebar) sidebar.prepend(mascot)
+      if (sidebarFrame.parentElement !== sidebar) sidebar.append(sidebarFrame)
+      const foot = sidebar.querySelector("[class*='footArea']")
       if (foot && garland.parentElement !== foot) foot.prepend(garland)
       else if (!foot) garland.remove()
     }
 
     body.removeAttribute(INCOMPATIBLE_SKIN_ATTRIBUTE)
     setBody(SKIN_BODY_ATTRIBUTE, '')
-    lease.style(body, '--lpp-paper-texture', `url("${LINPIANPIAN_ART.paperTexture}")`)
-    lease.style(body, '--lpp-art-composer-emblem', `url("${LINPIANPIAN_ART.composerEmblem}")`)
+    setArt('--lpp-paper-texture', LINPIANPIAN_ART.paperTexture)
+    setArt('--lpp-art-composer-emblem', LINPIANPIAN_ART.composerEmblem)
     for (const [property, key] of Object.entries(COMPOSER_RAIL_ART)) {
-      lease.style(body, property, `url("${LINPIANPIAN_ART[key]}")`)
+      setArt(property, LINPIANPIAN_ART[key])
     }
-    lease.style(body, '--lpp-art-crest', `url("${LINPIANPIAN_ART.crest}")`)
-    lease.style(body, '--lpp-art-plaque', `url("${LINPIANPIAN_ART.plaque}")`)
-    lease.style(body, '--lpp-art-token', `url("${LINPIANPIAN_ART.waistToken}")`)
-    lease.style(body, '--lpp-art-workspace-osmanthus', `url("${LINPIANPIAN_ART.workspaceOsmanthus}")`)
+    setArt('--lpp-art-crest', LINPIANPIAN_ART.crest)
+    setArt('--lpp-art-plaque', LINPIANPIAN_ART.plaque)
+    setArt('--lpp-art-token', LINPIANPIAN_ART.waistToken)
+    setArt('--lpp-art-workspace-osmanthus', LINPIANPIAN_ART.workspaceOsmanthus)
     for (const [key, source] of Object.entries(LINPIANPIAN_ART)) {
-      if (key.startsWith('sidebar_')) lease.style(body, `--lpp-art-${key.replaceAll('_', '-')}`, `url("${source}")`)
+      if (key.startsWith('sidebar_')) setArt(`--lpp-art-${key.replaceAll('_', '-')}`, source)
     }
-    lease.style(body, '--lpp-art-corner-tl', `url("${LINPIANPIAN_ART.cornerTl}")`)
-    lease.style(body, '--lpp-art-corner-tr', `url("${LINPIANPIAN_ART.cornerTr}")`)
-    lease.style(body, '--lpp-art-corner-bl', `url("${LINPIANPIAN_ART.cornerBl}")`)
-    lease.style(body, '--lpp-art-corner-br', `url("${LINPIANPIAN_ART.cornerBr}")`)
-    lease.style(body, '--lpp-art-brocade', `url("${LINPIANPIAN_ART.brocade}")`)
-    lease.style(body, '--lpp-art-char-left', `url("${LINPIANPIAN_ART.charLeft}")`)
-    lease.style(body, '--lpp-art-char-right', `url("${LINPIANPIAN_ART.charRight}")`)
-    lease.style(body, '--lpp-art-trim-top', `url("${LINPIANPIAN_ART.trimTop}")`)
-    lease.style(body, '--lpp-art-trim-bottom', `url("${LINPIANPIAN_ART.trimBottom}")`)
+    setArt('--lpp-art-corner-tl', LINPIANPIAN_ART.cornerTl)
+    setArt('--lpp-art-corner-tr', LINPIANPIAN_ART.cornerTr)
+    setArt('--lpp-art-corner-bl', LINPIANPIAN_ART.cornerBl)
+    setArt('--lpp-art-corner-br', LINPIANPIAN_ART.cornerBr)
+    setArt('--lpp-art-brocade', LINPIANPIAN_ART.brocade)
+    setArt('--lpp-art-char-left', LINPIANPIAN_ART.charLeft)
+    setArt('--lpp-art-char-right', LINPIANPIAN_ART.charRight)
+    setArt('--lpp-art-trim-top', LINPIANPIAN_ART.trimTop)
+    setArt('--lpp-art-trim-bottom', LINPIANPIAN_ART.trimBottom)
 
     // 皮肤设置项（皮肤中心）与输入卡空态胶囊/滚动显隐三个自含模块
     disposeCustomization = installLppCustomization()
@@ -518,6 +547,26 @@ export function apply(ctx: Context): void {
         PROJECTED_STATE_ATTRIBUTES.settingsOpen,
         document.querySelector(SETTINGS_OPEN_SELECTOR) !== null,
       )
+      const seat = mainComposer(document)
+      const cardSeat = seat?.querySelector(pendingSelector) ? seat : null
+      if (cardSeat !== watchedCardSeat) {
+        cardVisibilityObserver?.disconnect()
+        watchedCardSeat = cardSeat
+        if (cardSeat) {
+          // Visibility changes matter only while the current composer contains a request.
+          cardVisibilityObserver ??= new MutationObserver(() => schedule('state'))
+          const attributeFilter = ['aria-busy', 'aria-hidden', 'inert', 'hidden', 'style', 'class']
+          cardVisibilityObserver.observe(cardSeat, { subtree: true, attributes: true, attributeFilter })
+          for (let parent = cardSeat.parentElement; parent; parent = parent.parentElement) {
+            cardVisibilityObserver.observe(parent, { attributes: true, attributeFilter })
+          }
+        }
+      }
+      const label = pendingLabel(cardSeat)
+      if (tag.textContent !== label) tag.textContent = label
+      garland.toggleAttribute('data-pending', Boolean(label))
+      if (label) garland.removeAttribute('aria-hidden')
+      else if (!garland.hasAttribute('aria-hidden')) garland.setAttribute('aria-hidden', 'true')
       settingsNavigation?.synchronize()
     }
 
@@ -618,12 +667,15 @@ export function apply(ctx: Context): void {
       } else {
         size = 'wide'
       }
-      const roundPx = (value: number): string => `${Math.round(value * 100) / 100}px`
-      setGeometryVar('--lpp-sidebar-width', roundPx(Math.max(0, width)))
-      setGeometryVar('--lpp-mascot-width', roundPx(Math.min(300, Math.max(0, width * 0.82))))
+      tableCards?.setSidebarWidth(width)
       setBody(PROJECTED_STATE_ATTRIBUTES.sidebarSize, size)
       flag(PROJECTED_STATE_ATTRIBUTES.sidebarCompact, width > 0 && width <= 104)
     }
+
+    const syncSceneWidth = (width: number): void => {
+      setBody(PROJECTED_STATE_ATTRIBUTES.sceneSize, width <= 0 ? null : width <= 520 ? 'small' : width <= 900 ? 'medium' : 'wide')
+    }
+    const blockSizes = new WeakMap<Element, number>()
 
     const ensureSidebarObserved = (): void => {
       if (resizeObserver === undefined) return
@@ -647,7 +699,7 @@ export function apply(ctx: Context): void {
     // Measure the entire foot, not the settings slot (which also hosts dialogs).
     const syncGeometry = (): void => {
       const sidebar = document.querySelector<HTMLElement>(SIDEBAR_COLUMN_SELECTOR)
-      const foot = sidebar?.querySelector<HTMLElement>("[data-slot='sidebar.settings']")?.closest<HTMLElement>("[class*='footArea']") ?? undefined
+      const foot = sidebar?.querySelector<HTMLElement>("[class*='footArea']") ?? undefined
       if (foot !== observedSidebarFoot) {
         if (observedSidebarFoot) resizeObserver?.unobserve(observedSidebarFoot)
         observedSidebarFoot = foot
@@ -658,12 +710,21 @@ export function apply(ctx: Context): void {
       const footRect = foot?.getBoundingClientRect()
       const border = sidebar ? parseFloat(getComputedStyle(sidebar).borderBottomWidth) || 0 : 0
       const pane = document.querySelector<HTMLElement>(CONVERSATION_PANE_SELECTOR)
+      const header = pane?.querySelector(HEADER_LEADING_SELECTOR)?.closest('header') ?? null
+      if (header !== observedHeader) {
+        if (observedHeader) resizeObserver?.unobserve(observedHeader)
+        if (header) resizeObserver?.observe(header)
+        observedHeader = header
+      }
       const chatRect = pane?.getBoundingClientRect()
+      const headerRect = header?.getBoundingClientRect()
+      const headerBottom = headerRect && chatRect && headerRect.height > 0 ? Math.max(0, headerRect.bottom - chatRect.top) : 0
       const bottom = sidebarRect && footRect && sidebarRect.height > 0 && footRect.height > 0
         ? sidebarRect.bottom - border - footRect.top - 4 : 62
+      setGeometryVar('--lpp-conversation-header-bottom', `${headerBottom}px`)
       syncSidebarWidth(sidebarRect?.width ?? 0)
       setGeometryVar('--lpp-mascot-bottom', `${Math.round(bottom * 100) / 100}px`)
-      setBody(PROJECTED_STATE_ATTRIBUTES.sceneSize, !chatRect || chatRect.width <= 0 ? null : chatRect.width <= 520 ? 'small' : chatRect.width <= 900 ? 'medium' : 'wide')
+      syncSceneWidth(chatRect?.width ?? 0)
     }
 
     const markResizing = (): void => {
@@ -679,7 +740,7 @@ export function apply(ctx: Context): void {
       if (mount.disposed) return
       const work = new Set(pending)
       pending.clear()
-      if (work.has('sidebar')) { ensureSidebarObserved(); ensureSidebarMascot() }
+      if (work.has('sidebar')) { ensureSidebarObserved(); ensureSidebarChrome() }
       if (work.has('scene')) { ensureScene(); ensureConversationObserved() }
       if (work.has('geometry') || work.has('sidebar') || work.has('scene')) syncGeometry()
       if (work.has('state') || work.has('scene')) syncProjectedState()
@@ -694,7 +755,19 @@ export function apply(ctx: Context): void {
     handleViewportResize = (): void => { markResizing(); schedule('geometry') }
 
     if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => { markResizing(); schedule('geometry') })
+      resizeObserver = new ResizeObserver(entries => {
+        markResizing()
+        for (const entry of entries) {
+          const size = entry.borderBoxSize?.[0]
+          if (!size) { schedule('geometry'); continue }
+          if (entry.target === observedSidebar) syncSidebarWidth(size.inlineSize)
+          if (entry.target === observedConversation) syncSceneWidth(size.inlineSize)
+          if (blockSizes.get(entry.target) !== size.blockSize) {
+            blockSizes.set(entry.target, size.blockSize)
+            schedule('geometry')
+          }
+        }
+      })
     }
     // First mount is synchronous; subsequent host mutations are coalesced by frame.
     for (const task of ['state', 'sidebar', 'tree', 'scene', 'composer', 'geometry'] as const) pending.add(task)
@@ -716,6 +789,7 @@ export function apply(ctx: Context): void {
         if (record.type === 'attributes') {
           if (record.attributeName === DARK_THEME_ATTRIBUTE || record.attributeName === INCOMPATIBLE_SKIN_ATTRIBUTE) schedule('state')
           if (record.attributeName === 'data-phase' || record.attributeName === 'data-chat-flow') schedule('state', 'composer')
+          if (pendingAttributes.some(name => name === record.attributeName)) schedule('state')
           if (target.closest(settings)) schedule('state')
           else if (target.closest(SIDEBAR_COLUMN_SELECTOR) && (record.attributeName === 'aria-selected' || record.attributeName === 'aria-expanded')) schedule('tree')
           if (record.attributeName === 'data-slot' || record.attributeName === 'role') {
@@ -727,14 +801,17 @@ export function apply(ctx: Context): void {
         if (touches(nodes, SIDEBAR_COLUMN_SELECTOR)) schedule('sidebar', 'tree', 'state')
         else if (target.closest(settings)) schedule('state', 'geometry')
         else if (target.closest(SIDEBAR_COLUMN_SELECTOR)) schedule('sidebar', 'tree')
+        if (touches(nodes, PORTAL_SETTINGS)) schedule('state')
         if (touches(nodes, CONVERSATION_PANE_SELECTOR)) schedule('scene')
+        if (touches(nodes, HEADER_LEADING_SELECTOR)) schedule('geometry')
         if (touches(nodes, composer)) schedule('composer')
+        if (touches(nodes, pendingSelector)) schedule('state')
         if (touches(nodes, phase)) schedule('state', 'composer')
       }
     })
     mutationObserver.observe(body, {
       attributes: true,
-      attributeFilter: ['aria-expanded', 'aria-selected', 'data-chat-flow', DARK_THEME_ATTRIBUTE, INCOMPATIBLE_SKIN_ATTRIBUTE, 'data-phase', 'data-slot', 'role'],
+      attributeFilter: [...pendingAttributes, 'aria-expanded', 'aria-selected', 'data-chat-flow', DARK_THEME_ATTRIBUTE, INCOMPATIBLE_SKIN_ATTRIBUTE, 'data-phase', 'data-slot', 'role'],
       childList: true,
       subtree: true,
     })
