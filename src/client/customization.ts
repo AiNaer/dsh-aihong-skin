@@ -4,6 +4,7 @@ import {
   SkinAttributeProjector,
   type SkinCustomizationState,
 } from './skin-customization'
+import { identity } from './identity'
 import { DomLease } from './dom-changes'
 
 const ATTR_ART = 'data-lpp-art'
@@ -11,6 +12,7 @@ const ATTR_COMPOSER_MODE = 'data-lpp-composer-mode'
 
 /** 注册皮肤设置项，并把由此产生的一切 DOM 变更收归皮肤所有（含卸载还原）。 */
 export function installLppCustomization(root: HTMLElement = document.documentElement): () => void {
+  const desktop = location.protocol === 'dsh-app:'
   const styles = new DomLease()
   const projector = new SkinAttributeProjector(root)
 
@@ -36,14 +38,14 @@ export function installLppCustomization(root: HTMLElement = document.documentEle
     projector.set(ATTR_COMPOSER_MODE, typeof state.values.composerMode === 'string' ? state.values.composerMode : 'persistent')
     projector.set('data-lpp-font', state.values.font === 'serif' ? 'serif' : 'system')
     projector.set('data-lpp-background', state.values.background === false ? 'hidden' : 'visible')
-    projector.set('data-lpp-settings-layout', state.values.centerSettings === true ? 'centered' : 'docked')
+    if (!desktop) projector.set('data-lpp-settings-layout', state.values.centerSettings === true ? 'centered' : 'docked')
   }
 
   return exposeSkinCustomization({
     protocol: SKIN_CUSTOMIZATION_PROTOCOL,
-    skinId: 'linpianpian',
-    title: '林翩翩 · 松烟鎏金书斋',
-    titleEn: 'Lin Pianpian Pine-soot Study',
+    skinId: identity.id,
+    title: identity.title,
+    titleEn: identity.titleEn,
     settings: [
       {
         key: 'messageBrightness', type: 'range', label: '亮色消息背景亮度', labelEn: 'Light message background brightness',
@@ -54,7 +56,7 @@ export function installLppCustomization(root: HTMLElement = document.documentEle
         description: '在亮色主题下去掉过程行底色。',
       },
       {
-        key: 'sidebarGarland', type: 'boolean', label: '显示侧栏桂枝花边', labelEn: 'Show sidebar osmanthus garland', defaultValue: true,
+        key: 'sidebarGarland', type: 'boolean', label: `显示侧栏${identity.garland}花边`, labelEn: `Show sidebar ${identity.garlandEn} garland`, defaultValue: true,
       },
       {
         key: 'sidebarFont', type: 'select', label: '侧栏列表字体', labelEn: 'Sidebar list font', defaultValue: 'original',
@@ -85,9 +87,9 @@ export function installLppCustomization(root: HTMLElement = document.documentEle
         key: 'background', type: 'boolean', label: '显示书斋背景', labelEn: 'Show the study background', defaultValue: true,
         description: '关闭后使用素色底面；人物显示仍由立绘开关与时段控制。',
       },
-      {
-        key: 'centerSettings', type: 'boolean', label: '宽屏设置面板居中', labelEn: 'Center settings on wide screens', defaultValue: false,
-      },
+      ...(desktop ? [] : [{
+        key: 'centerSettings', type: 'boolean' as const, label: '宽屏设置面板居中', labelEn: 'Center settings on wide screens', defaultValue: false,
+      }]),
       {
         key: 'artwork',
         type: 'boolean',

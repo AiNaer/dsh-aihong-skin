@@ -1,6 +1,6 @@
 {
   "name": "dsh-linpianpian-skin",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Lin Pianpian pine-soot and gilt study skin with day/night library scenes and osmanthus sidebar decoration.",
   "type": "module",
   "packageManager": "pnpm@11.22.0",

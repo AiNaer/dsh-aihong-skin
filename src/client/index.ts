@@ -29,11 +29,13 @@ import { installLppTerminalPerformance } from './terminal-performance'
 
 import { mainComposer, pendingLabel, pendingAttributes, pendingSelector } from './main-composer'
 
-const SKIN_OWNER = 'linpianpian'
-const SKIN_BODY_ATTRIBUTE = 'data-dsh-linpianpian'
-const SKIN_TITLE = '林翩翩 · DeepSeek Harness'
-const SKIN_MOUNT_KEY = '__dshLinPianpianSkinMount' as const
-const SKIN_SYSTEM_CHROME_COLOR = '#1b3328'
+import { identity } from './identity'
+
+const SKIN_OWNER = identity.id
+const SKIN_BODY_ATTRIBUTE = `data-dsh-${identity.id}`
+const SKIN_TITLE = `${identity.character} · DeepSeek Harness`
+const SKIN_MOUNT_KEY = identity.mountKey
+const SKIN_SYSTEM_CHROME_COLOR = identity.chrome
 const INCOMPATIBLE_SKIN_ATTRIBUTE = 'data-dsh-maid-atelier'
 
 const SIDEBAR_COLUMN_SELECTOR = ":is([data-pane='sidebar'], [class*='sidebarCol'])"
@@ -157,16 +159,14 @@ function createThemeBackground(): HTMLElement {
 }
 
 /**
- * Both heroines live on ONE stage above the background: always mounted, and
- * phase changes only slide/resize them. The left one peeks from behind the
- * sidebar seam — the sidebar itself is her door frame. The right one stands
- * by the bookshelves at the free right edge.
+ * Both characters stay mounted on one stage above the background.
+ * Phase changes only move and resize them.
  */
 function createCharacterStage(): HTMLElement {
   const stage = document.createElement('div')
   stage.dataset.skinOwner = SKIN_OWNER
   stage.dataset.skinChrome = 'character-stage'
-  stage.dataset.linpianpianStage = ''
+  stage.setAttribute(`data-${identity.id}-stage`, '')
   stage.setAttribute('aria-hidden', 'true')
 
   const createCharacter = (side: 'left' | 'right', source: string): HTMLImageElement => {
@@ -254,7 +254,7 @@ export function apply(ctx: Context): void {
     try {
       ctx.effect(
         () => () => { if (!released) { released = true; releaseSkinMount(owner, existingMount) } },
-        'ui-skin-linpianpian: shared portrait mount',
+        `ui-skin-${identity.id}: shared portrait mount`,
       )
     } catch (error) {
       if (!released) releaseSkinMount(owner, existingMount)
@@ -379,7 +379,7 @@ export function apply(ctx: Context): void {
   try {
     ctx.effect(
       () => () => { if (!released) { released = true; releaseSkinMount(owner, mount) } },
-      'ui-skin-linpianpian: study scene and presentation',
+      `ui-skin-${identity.id}: study scene and presentation`,
     )
     const style = document.createElement('style')
     style.dataset.skinOwner = SKIN_OWNER
@@ -395,7 +395,7 @@ export function apply(ctx: Context): void {
     ownedNodes.add(widthSheet)
     document.head.append(widthSheet)
     widthSheet.sheet!.insertRule(
-      'body[data-dsh-linpianpian] { --lpp-mascot-bottom: 62px; }',
+      `body[${SKIN_BODY_ATTRIBUTE}] { --lpp-mascot-bottom: 62px; }`,
     )
     const widthRule = widthSheet.sheet!.cssRules[0] as CSSStyleRule
     const setGeometryVar = (name: string, value: string): void => {
@@ -467,7 +467,7 @@ export function apply(ctx: Context): void {
       }
       // A host remount can clone the previous column, including our decorations.
       for (const node of [sidebarFrame, mascot, garland]) {
-        sidebar.querySelectorAll(`[data-skin-owner="linpianpian"][data-skin-chrome="${node.dataset.skinChrome}"]`).forEach(copy => {
+        sidebar.querySelectorAll(`[data-skin-owner="${SKIN_OWNER}"][data-skin-chrome="${node.dataset.skinChrome}"]`).forEach(copy => {
           if (copy !== node) copy.remove()
         })
       }
@@ -480,6 +480,7 @@ export function apply(ctx: Context): void {
 
     body.removeAttribute(INCOMPATIBLE_SKIN_ATTRIBUTE)
     setBody(SKIN_BODY_ATTRIBUTE, '')
+    flag('data-lpp-desktop', location.protocol === 'dsh-app:')
     setArt('--lpp-paper-texture', LINPIANPIAN_ART.paperTexture)
     setArt('--lpp-art-composer-emblem', LINPIANPIAN_ART.composerEmblem)
     for (const [property, key] of Object.entries(COMPOSER_RAIL_ART)) {
@@ -675,7 +676,7 @@ export function apply(ctx: Context): void {
     const syncSceneWidth = (width: number): void => {
       setBody(PROJECTED_STATE_ATTRIBUTES.sceneSize, width <= 0 ? null : width <= 520 ? 'small' : width <= 900 ? 'medium' : 'wide')
     }
-    const blockSizes = new WeakMap<Element, number>()
+    const observedSizes = new WeakMap<Element, ResizeObserverSize>()
 
     const ensureSidebarObserved = (): void => {
       if (resizeObserver === undefined) return
@@ -717,6 +718,11 @@ export function apply(ctx: Context): void {
         observedHeader = header
       }
       const chatRect = pane?.getBoundingClientRect()
+      for (const [element, rect] of [[sidebar, sidebarRect], [pane, chatRect]] as const) {
+        if (element && rect && !observedSizes.has(element)) {
+          observedSizes.set(element, { inlineSize: rect.width, blockSize: rect.height })
+        }
+      }
       const headerRect = header?.getBoundingClientRect()
       const headerBottom = headerRect && chatRect && headerRect.height > 0 ? Math.max(0, headerRect.bottom - chatRect.top) : 0
       const bottom = sidebarRect && footRect && sidebarRect.height > 0 && footRect.height > 0
@@ -756,17 +762,24 @@ export function apply(ctx: Context): void {
 
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(entries => {
-        markResizing()
+        let paneResized = false
         for (const entry of entries) {
-          const size = entry.borderBoxSize?.[0]
-          if (!size) { schedule('geometry'); continue }
+          let size = entry.borderBoxSize?.[0]
+          if (!size) {
+            const rect = entry.target.getBoundingClientRect()
+            size = { inlineSize: rect.width, blockSize: rect.height }
+          }
+          const previous = observedSizes.get(entry.target)
+          observedSizes.set(entry.target, size)
+          // A phase change replaces the header. Its first measurement should
+          // reposition the trim without cancelling the characters' transition.
+          if ((entry.target === observedSidebar || entry.target === observedConversation) && previous &&
+            (previous.inlineSize !== size.inlineSize || previous.blockSize !== size.blockSize)) paneResized = true
           if (entry.target === observedSidebar) syncSidebarWidth(size.inlineSize)
           if (entry.target === observedConversation) syncSceneWidth(size.inlineSize)
-          if (blockSizes.get(entry.target) !== size.blockSize) {
-            blockSizes.set(entry.target, size.blockSize)
-            schedule('geometry')
-          }
+          if (previous?.blockSize !== size.blockSize) schedule('geometry')
         }
+        if (paneResized) markResizing()
       })
     }
     // First mount is synchronous; subsequent host mutations are coalesced by frame.
@@ -797,7 +810,7 @@ export function apply(ctx: Context): void {
           }
           continue
         }
-        const nodes = [...record.addedNodes, ...record.removedNodes].filter(node => !(node instanceof Element && node.matches('[data-skin-owner="linpianpian"]')))
+        const nodes = [...record.addedNodes, ...record.removedNodes].filter(node => !(node instanceof Element && node.matches(`[data-skin-owner="${SKIN_OWNER}"]`)))
         if (touches(nodes, SIDEBAR_COLUMN_SELECTOR)) schedule('sidebar', 'tree', 'state')
         else if (target.closest(settings)) schedule('state', 'geometry')
         else if (target.closest(SIDEBAR_COLUMN_SELECTOR)) schedule('sidebar', 'tree')

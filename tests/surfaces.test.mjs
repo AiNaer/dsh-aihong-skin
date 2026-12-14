@@ -53,3 +53,47 @@ test('boot failure enhancement leaves the report intact and retracts when failur
   boot.firstElementChild.textContent = 'Loading'; await f.flush(); assert.equal(boot.hasAttribute('data-lpp-boot-error'), false)
   dispose()
 })
+
+test('desktop sidebar separates launchers, update status and the rail badge', t => {
+  const f = fixture(`<aside data-pane="sidebar">
+    <div data-slot="sidebar.settings"><div class="host_triggerRow">
+      <div data-slot="settings.launcher"><div class="host_root" data-inset="false">
+        <button id="account" aria-haspopup="menu" data-collapsed="false"></button>
+      </div></div>
+      <button id="fallback" class="host_trigger" aria-haspopup="dialog"></button>
+      <button id="connection" class="host_connection">Reconnect</button>
+      <button id="update" class="host_indicator" aria-disabled="false"><span></span></button>
+    </div></div>
+    <button><span data-slot="sidebar.toggle.badge"><span role="img" class="host_badge"></span></span></button>
+  </aside>`)
+  t.after(f.close)
+  const element = selector => f.document.querySelector(selector)
+  const style = selector => f.window.getComputedStyle(element(selector))
+  const skin = f.mount()
+  skin.apply()
+  f.document.body.setAttribute('data-lpp-sidebar-size', 'wide')
+  assert.equal(style('#account').minHeight, '44px')
+  assert.equal(style('#fallback').minHeight, '44px')
+  assert.notEqual(style('#connection').minHeight, '44px')
+  const rules = [...element('[data-skin-chrome="skin-style"]').sheet.cssRules]
+  const hasBackground = (node, value) => rules.some(rule =>
+    rule.style?.getPropertyValue('background') === value && node.matches(rule.selectorText))
+  assert.equal(style('.host_triggerRow').flexWrap, 'wrap')
+  assert.equal(style('.host_root').flexBasis, '100px')
+  const update = element('#update')
+  for (const [caption, disabled] of [['新版本', false], ['100%', false], ['正在校验更新文件…', true], ['安装并重启', false], ['重试更新', false]]) {
+    update.firstElementChild.textContent = caption
+    update.setAttribute('aria-disabled', String(disabled))
+    assert.notEqual(style('#update').minHeight, '44px')
+    assert.equal(style('#update span').color, style('#update').color)
+    assert.ok(hasBackground(update, 'var(--lpp-lacquer-2)'))
+  }
+  element('[data-slot="settings.launcher"]').replaceChildren(element('#fallback'))
+  assert.equal(style('#fallback').minHeight, '44px')
+  f.document.body.setAttribute('data-lpp-sidebar-size', 'rail')
+  assert.equal(style('#fallback').minHeight, '36px')
+  assert.ok(hasBackground(element('[role="img"]'), 'var(--lpp-gold-hi)'))
+  update.remove()
+  assert.notEqual(style('.host_triggerRow').flexWrap, 'wrap')
+  skin.dispose()
+})

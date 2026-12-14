@@ -1,6 +1,8 @@
 /** Only the outer structure matters to layout; resident editors/terminals own their internals. */
 const NOISY = '.xterm, [data-composer-input], [data-input-backdrop], [data-input-mirror]'
-const OWNED = '[data-skin-owner="linpianpian"]'
+import { identity } from './identity'
+
+const OWNED = `[data-skin-owner="${identity.id}"]`
 
 export function isLayoutNoise(record: MutationRecord): boolean {
   const target = record.target instanceof Element ? record.target : record.target.parentElement

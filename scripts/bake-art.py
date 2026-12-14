@@ -100,13 +100,10 @@ def bake_backgrounds() -> None:
 
 
 def bake_characters() -> None:
-    masters = GEN / 'character-refinement-20260920'
-    # The new skirt already covers the feet. Preserve both canvases: the
-    # left hand-contact line at x=384 (37.5%) is the CSS positioning anchor.
-    # Do not apply the generic 1200px speck cleanup to fine hair/jewelry.
-    left = Image.open(masters / 'left-fullbody-no-shoes-cutout-v1.png').convert('RGBA')
+    # Preserve both full transparent canvases, including the hairpins and trailing ribbons.
+    left = Image.open(GEN / 'left-standing-fan-v2.png').convert('RGBA')
     save_webp(left, 'lpp-char-left.webp', quality=95)
-    right = Image.open(masters / 'right-refined-v2.png').convert('RGBA')
+    right = Image.open(GEN / 'right-looking-back.png').convert('RGBA')
     save_webp(right, 'lpp-char-right.webp', quality=95)
 
 

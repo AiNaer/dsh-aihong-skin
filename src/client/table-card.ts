@@ -12,10 +12,11 @@
  * Ported from dsh-deep-whale maid-atelier table-card.ts (MIT, Small-tailqwq)，
  * 钩子改为 data-lpp-table-*，样式另见 skin.ts 的册页一节。
  */
+import { identity } from './identity'
 import type { Context } from '@deepseek-ai/cordis'
 
 export const LPP_TABLE_SELECTOR = '.md-table-wide'
-const SKIN_OWNER = 'linpianpian'
+const SKIN_OWNER = identity.id
 const EXPANDABLE_ATTRIBUTE = 'data-lpp-table-expandable'
 const OPEN_ATTRIBUTE = 'data-lpp-table-open'
 const CONTROL_ATTRIBUTE = 'data-lpp-table-expand'

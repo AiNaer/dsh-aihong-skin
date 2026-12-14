@@ -286,7 +286,11 @@ body[data-dsh-linpianpian] [data-skin-chrome='theme-frame']::after {
   border-top: none;
 }
 
-/* ============ 5. 人物舞台：探身 + 捧花 ============ */
+/* ============ 5. 人物舞台：团扇端立 + 侧身回眸 ============ */
+
+body[data-dsh-linpianpian] {
+  --lpp-hero-content-width: clamp(560px, 41vw, 740px);
+}
 
 body[data-dsh-linpianpian] [data-linpianpian-stage] {
   position: absolute;
@@ -333,9 +337,40 @@ body[data-dsh-linpianpian] [data-linpianpian-stage]::before {
   width: min(34%, 330px);
 }
 
+/* Fit both portraits to the wider fan portrait. Reserve 16px for the card
+   edge and 8px on either side. Keep the hems above the 36px trim. */
+body[data-dsh-linpianpian] [data-linpianpian-stage][data-skin-owner='linpianpian'] {
+  container-type: size;
+  --lpp-portrait-floor: 40px;
+  --lpp-portrait-room: calc(100cqh - var(--lpp-conversation-header-bottom, 0px) - 64px - var(--lpp-portrait-floor));
+  --lpp-portrait-column: calc((100cqw - var(--lpp-hero-content-width)) / 2 - 32px);
+  --lpp-portrait-height: min(var(--lpp-portrait-room), calc(var(--lpp-portrait-column) * 1860 / 845), 1320px);
+}
+
+/* Narrow panes keep just the right figure, even when the card fills the pane. */
+body[data-dsh-linpianpian][data-lpp-scene-size='medium'] [data-linpianpian-stage][data-skin-owner='linpianpian'] {
+  --lpp-portrait-column: min(20cqw, 160px);
+}
+
+body[data-dsh-linpianpian] [data-linpianpian-stage][data-skin-owner='linpianpian']::before {
+  left: 8px;
+  width: calc(var(--lpp-portrait-height) * 845 / 1860);
+}
+
 body[data-dsh-linpianpian] [data-linpianpian-stage]::after {
   right: 20px;
   width: min(38%, 390px);
+}
+
+body[data-dsh-linpianpian] [data-linpianpian-stage][data-skin-owner='linpianpian']::after {
+  right: 8px;
+  width: calc(var(--lpp-portrait-height) * 842 / 1868);
+}
+
+body[data-dsh-linpianpian] [data-linpianpian-stage][data-skin-owner='linpianpian']::before,
+body[data-dsh-linpianpian] [data-linpianpian-stage][data-skin-owner='linpianpian']::after {
+  bottom: calc(var(--lpp-portrait-floor) - 12px);
+  height: 28px;
 }
 
 body[data-dsh-linpianpian][data-lpp-dark-theme] [data-linpianpian-stage]::before,
@@ -348,38 +383,40 @@ body[data-dsh-linpianpian][data-lpp-chat-active] [data-linpianpian-stage]::after
   opacity: 0;
 }
 
-/* 左侧：扶侧栏缝线探身的林翩翩，侧栏即她的门框。
-   新素材扶边线在 x=384 / 1024（37.5%）：按百分比探出，缩放时仍贴缝 */
 body[data-dsh-linpianpian] [data-lpp-character='left'] {
   left: 0;
-  height: min(88%, 1320px);
-  transform: translateX(-37.5%);
   transform-origin: bottom left;
 }
 
-/* 右侧：桂下捧花立于书架前的林翩翩（半身，底缘锚定）。
-   右偏 22%：抬手在素材左上方，多让出一段距离，避免被输入卡右缘挡住。
-   transform-origin 必须与活跃态一致（bottom right），否则回程在缩小状态下
-   换锚点会瞬移（去程 scale=1 换锚点不可见，回程 scale<1 换锚点立跳） */
 body[data-dsh-linpianpian] [data-lpp-character='right'] {
   right: 0;
-  height: min(62%, 920px);
-  transform: translateX(22%);
   transform-origin: bottom right;
 }
 
-/* 活跃对话：缩小退到门后，偏移随缩放补偿（37.5%×0.85），手始终扶着缝线。
-   transform-origin 保持 bottom left 与首页一致，回程不瞬移 */
+body[data-dsh-linpianpian] [data-lpp-character][data-skin-owner='linpianpian'] {
+  bottom: var(--lpp-portrait-floor);
+  width: auto;
+  height: var(--lpp-portrait-height);
+  transform: translateY(0) scale(1);
+}
+
+body[data-dsh-linpianpian] [data-lpp-character='left'][data-skin-owner='linpianpian'] {
+  left: 8px;
+}
+
+body[data-dsh-linpianpian] [data-lpp-character='right'][data-skin-owner='linpianpian'] {
+  right: 8px;
+}
+
 body[data-dsh-linpianpian][data-lpp-chat-active] [data-lpp-character='left'] {
-  transform: translateX(-31.875%) scale(0.85);
-  transform-origin: bottom left;
   opacity: 0.92;
 }
 
-/* 活跃对话右侧：缩小后仍贴近对话区右缘，略向右缘收 */
+body[data-dsh-linpianpian][data-lpp-chat-active] [data-lpp-character][data-skin-owner='linpianpian'] {
+  transform: translateY(var(--lpp-portrait-floor)) scale(0.85);
+}
+
 body[data-dsh-linpianpian][data-lpp-chat-active] [data-lpp-character='right'] {
-  transform: translateX(20%) scale(0.82);
-  transform-origin: bottom right;
   opacity: 0.9;
 }
 
@@ -537,7 +574,7 @@ body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) {
 }
 
 body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol'])
-  > div:not([data-skin-owner='linpianpian']) {
+  > div:not([data-skin-owner]) {
   background:
     radial-gradient(120% 30% at 50% 0%, rgba(168, 200, 178, 0.13), transparent 58%),
     var(--lpp-art-brocade) left top / 96px repeat,
@@ -547,13 +584,13 @@ body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol'])
 
 /* 内容层压在吉祥物之上：吉祥物自身不参与抬层，也不接底纹 */
 body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol'])
-  > :not([data-skin-owner='linpianpian']) {
+  > :not([data-skin-owner]) {
   position: relative;
   z-index: 1;
 }
 
 body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol'])
-  > :not(div):not([data-skin-owner='linpianpian']) {
+  > :not(div):not([data-skin-owner]) {
   background: transparent;
 }
 
@@ -921,8 +958,10 @@ body[data-dsh-linpianpian][data-lpp-sidebar-size='rail']
 
 /* ============ 10. hero 首页：松烟晨光中的序 ============ */
 
-body[data-dsh-linpianpian] [data-phase='hero'] {
-  --dsh-chat-content-width: clamp(520px, 40vw, 660px);
+/* RC5 declares the host width again on the phase's immediate body. */
+body[data-dsh-linpianpian] [data-phase='hero'],
+body[data-dsh-linpianpian] [data-phase='hero'] > [class*='_body'] {
+  --dsh-chat-content-width: var(--lpp-hero-content-width);
   --dsh-composer-card-max-width: calc(var(--dsh-chat-content-width) + 32px);
 }
 
@@ -1258,9 +1297,32 @@ body[data-dsh-linpianpian] [data-composer-card]:focus-within {
 }
 
 body[data-dsh-linpianpian] [data-phase='hero'] [data-composer-card] {
-  --lpp-composer-surface:
-    linear-gradient(180deg, rgba(253, 250, 242, 0.94), rgba(245, 240, 226, 0.88)),
-    var(--dsw-specific-input-major);
+  --lpp-hero-paper: 249 245 234;
+  --lpp-hero-edge-alpha: 58%;
+  --lpp-hero-center-alpha: 80%;
+  background: transparent;
+}
+
+/* Frost only the backing plate. Keep embroidery crisp and retain viewport
+   coordinates for the host's fixed attachment mask. */
+body[data-dsh-linpianpian] [data-phase='hero'] [data-composer-card]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgb(var(--lpp-hero-paper) / var(--lpp-hero-edge-alpha)),
+    rgb(var(--lpp-hero-paper) / var(--lpp-hero-center-alpha)) 48%,
+    rgb(var(--lpp-hero-paper) / var(--lpp-hero-edge-alpha)));
+  backdrop-filter: blur(3px);
+}
+
+body[data-dsh-linpianpian][data-lpp-dark-theme] [data-phase='hero'] [data-composer-card] {
+  --lpp-hero-paper: 19 36 26;
+  --lpp-hero-edge-alpha: 69%;
+  --lpp-hero-center-alpha: 85%;
 }
 
 /* Keep the native Lexical/mirror auto-grow contract (maid-atelier). */
@@ -2254,12 +2316,14 @@ body[data-dsh-linpianpian] [class*='titlebar']::after {
 /* ============ 20. 响应式与降级 ============ */
 
 @media (max-width: 1180px) {
+  body[data-dsh-linpianpian] [data-linpianpian-stage][data-skin-owner='linpianpian']::before,
   body[data-dsh-linpianpian] [data-lpp-character='left'] {
     display: none;
   }
 }
 
 @media (max-width: 760px) {
+  body[data-dsh-linpianpian] [data-linpianpian-stage][data-skin-owner='linpianpian']::after,
   body[data-dsh-linpianpian] [data-lpp-character='right'] {
     display: none;
   }
@@ -3082,6 +3146,18 @@ html:not([data-lpp-art='hidden']) body[data-dsh-linpianpian] [data-lpp-boot-erro
   background-image: var(--lpp-art-char-right);
 }
 
+/* Anchor both full-length portraits outside the 480px report. */
+@media (min-width: 861px) {
+  html:not([data-lpp-art='hidden']) body[data-dsh-linpianpian]:has(> [data-skin-owner='linpianpian']) [data-lpp-boot-error]::before,
+  html:not([data-lpp-art='hidden']) body[data-dsh-linpianpian]:has(> [data-skin-owner='linpianpian']) [data-lpp-boot-error]::after {
+    width: min(calc(var(--lpp-boot-figure-height) * .5), calc(50vw - 268px));
+    margin-left: 0;
+  }
+  html:not([data-lpp-art='hidden']) body[data-dsh-linpianpian]:has(> [data-skin-owner='linpianpian']) [data-lpp-boot-error]::before {
+    justify-self: end;
+  }
+}
+
 @media (max-width: 860px) {
   html:not([data-lpp-art='hidden']) body[data-dsh-linpianpian] [data-lpp-boot-error] {
     --lpp-boot-figure-height: min(34dvh, 260px);
@@ -3134,6 +3210,8 @@ body[data-dsh-linpianpian][data-lpp-dark-theme] [data-lpp-scene] { background: #
 body[data-dsh-linpianpian] :is([data-pane='conversation'], [class*='centerCol']) > :not([data-skin-owner]) {
   position: relative;
 }
+body[data-dsh-linpianpian][data-lpp-scene-size='small'] [data-linpianpian-stage][data-skin-owner='linpianpian']::after,
+body[data-dsh-linpianpian]:is([data-lpp-scene-size='medium'], [data-lpp-scene-size='small']) [data-linpianpian-stage][data-skin-owner='linpianpian']::before,
 body[data-dsh-linpianpian][data-lpp-scene-size='medium'] [data-lpp-character='left'],
 body[data-dsh-linpianpian][data-lpp-scene-size='small'] :is([data-lpp-character], [data-skin-chrome='top-trim'], [data-skin-chrome='bottom-trim']) {
   display: none;
@@ -3160,19 +3238,19 @@ body[data-dsh-linpianpian][data-lpp-settings-open] :is([data-pane='sidebar'], [c
   animation: none !important;
 }
 @media (min-width: 1024px) {
-  html[data-lpp-settings-layout='centered'] body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [role='presentation'] {
+  html[data-lpp-settings-layout='centered'] body[data-dsh-linpianpian]:not([data-lpp-desktop]) [data-slot='sidebar.settings'] > [role='presentation'] {
     justify-content: center;
     align-items: center;
     padding: 24px;
   }
-  html[data-lpp-settings-layout='centered'] body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] {
+  html[data-lpp-settings-layout='centered'] body[data-dsh-linpianpian]:not([data-lpp-desktop]) [data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] {
     box-sizing: border-box;
     width: min(800px, calc(100vw - 48px));
     height: min(760px, calc(100dvh - 48px));
     max-height: calc(100dvh - 48px);
     transform-origin: center;
   }
-  html[data-lpp-settings-layout='centered'] body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] > :not(nav) {
+  html[data-lpp-settings-layout='centered'] body[data-dsh-linpianpian]:not([data-lpp-desktop]) [data-slot='sidebar.settings'] > [role='presentation'] > [role='dialog'] > :not(nav) {
     min-height: 0;
     overflow-y: auto;
   }
@@ -3247,10 +3325,10 @@ body[data-dsh-linpianpian] [data-shortcut-modal='settings'][role='dialog'] {
 }
 body[data-dsh-linpianpian] [data-shortcut-modal='settings'] > nav { position: relative; }
 @media (min-width: 1100px) and (min-height: 681px) {
-  body[data-dsh-linpianpian] [role='presentation']:has(> [data-shortcut-modal='settings']) {
+  body[data-dsh-linpianpian]:not([data-lpp-desktop]) [role='presentation']:has(> [data-shortcut-modal='settings']) {
     justify-content: flex-start;
   }
-  html[data-lpp-settings-layout='centered'] body[data-dsh-linpianpian]
+  html[data-lpp-settings-layout='centered'] body[data-dsh-linpianpian]:not([data-lpp-desktop])
     [role='presentation']:has(> [data-shortcut-modal='settings']) { justify-content: center; }
 }
 body[data-dsh-linpianpian] [data-message-bubble] {

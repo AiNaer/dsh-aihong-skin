@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## 0.4.0 - 2026-12-14
+
+- Sync the standalone Lin Pianpian skin with development revision `9e254eb5`.
+- Replace both portraits and the light and dark previews. The standing fan
+  and over-the-shoulder figures share a baseline and scale to 85% in chat.
+- Widen the landing-page composer and add a frosted backing behind the embroidery.
+- Keep portrait transitions running when Harness replaces the chat header.
+- Leave settings placement to the desktop host and style the sidebar update
+  indicator separately from the settings launcher and collapsed badge.
+
 ## 0.3.0 - 2026-12-04
 
 - Synchronize with development revision `e6454fc2`.

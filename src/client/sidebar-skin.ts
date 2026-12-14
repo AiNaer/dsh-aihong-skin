@@ -1,4 +1,13 @@
 /** Sidebar-only craft layers. Never style the settings dialog through its slot. */
+const settingsLauncher = `:is(
+  [data-slot='sidebar.settings'] > [class*='triggerRow'] > button[aria-haspopup='dialog'],
+  [data-slot='settings.launcher'] button[class*='_trigger'][aria-haspopup='dialog'],
+  [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed]
+)`
+const triggerRow = "[data-slot='sidebar.settings'] > [class*='triggerRow']"
+const updateButton = "button[class*='_indicator'][aria-disabled]"
+const updateIndicator = `${triggerRow} ${updateButton}`
+
 export const SIDEBAR_CSS = String.raw`
 body[data-dsh-linpianpian] [data-skin-chrome='sidebar-frame'] {
   background:
@@ -21,7 +30,7 @@ body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) {
 body[data-dsh-linpianpian][data-lpp-dark-theme] :is([data-pane='sidebar'], [class*='sidebarCol']) {
   background: linear-gradient(100deg,#0e1e16,#192e23 50%,#101f17);
 }
-body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) > div:not([data-skin-owner='linpianpian']) {
+body[data-dsh-linpianpian] :is([data-pane='sidebar'], [class*='sidebarCol']) > div:not([data-skin-owner]) {
   background:
     linear-gradient(90deg,transparent,rgba(18,38,27,.86) 14%,rgba(18,38,27,.86) 86%,transparent),
     var(--lpp-art-brocade) 0 0 / 72px 72px repeat;
@@ -160,7 +169,7 @@ body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > [class*='triggerRow'
   padding: 0;
   border: 0;
 }
-body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed]),
+body[data-dsh-linpianpian] ${settingsLauncher},
 body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > button,
 body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button {
   position: relative;
@@ -174,10 +183,10 @@ body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button {
   background: transparent;
   box-shadow: none;
 }
-body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed]) *,
+body[data-dsh-linpianpian] ${settingsLauncher} *,
 body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > button *,
 body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button * { color: inherit !important; }
-body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed])::before,
+body[data-dsh-linpianpian] ${settingsLauncher}::before,
 body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > button::before,
 body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button::before {
   content: '';
@@ -188,7 +197,7 @@ body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button::before 
     var(--lpp-art-sidebar-settings-right) right center / auto 44px no-repeat;
   pointer-events: none;
 }
-body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed])::after,
+body[data-dsh-linpianpian] ${settingsLauncher}::after,
 body[data-dsh-linpianpian] [data-slot='sidebar.settings'] > button::after,
 body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button::after {
   content: '';
@@ -198,21 +207,50 @@ body[data-dsh-linpianpian] [data-slot='sidebar.footer.action'] > button::after {
   background: var(--lpp-art-sidebar-settings-tile) left center / auto 44px repeat-x;
   pointer-events: none;
 }
-body[data-dsh-linpianpian] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed]):hover { filter: brightness(1.15); }
+body[data-dsh-linpianpian] ${settingsLauncher}:hover { filter: brightness(1.15); }
 html[data-lpp-sidebar-garland='hidden'] body[data-dsh-linpianpian] [data-skin-chrome='sidebar-garland'],
 body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-skin-chrome='sidebar-garland'],
-body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed])::before,
-body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed])::after,
+body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] ${settingsLauncher}::before,
+body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] ${settingsLauncher}::after,
 body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-slot='sidebar.settings'] > button::before,
 body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] [data-slot='sidebar.settings'] > button::after { display: none; }
 body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] :is([data-pane='sidebar'], [class*='sidebarCol']) [class*='footArea'] { padding: 6px; }
-body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] :is([data-slot='sidebar.settings'] > [class*='triggerRow'] > button, [data-slot='settings.launcher'] button[aria-haspopup='menu'][data-collapsed]) {
+body[data-dsh-linpianpian][data-lpp-sidebar-size='rail'] ${settingsLauncher} {
   width: 36px;
   min-height: 36px;
   padding: 0;
   border: 1px solid #e4cb9066;
   border-radius: 50%;
   background: #142b20;
+}
+/* Let a long status move below the launcher when the two cannot fit side by side. */
+body[data-dsh-linpianpian] ${triggerRow}:has(${updateButton}) {
+  flex-wrap: wrap;
+}
+body[data-dsh-linpianpian] ${triggerRow}:has(${updateButton})
+  :is([data-slot='settings.launcher'] > [class*='_root'], button[aria-haspopup='dialog'][class*='_trigger']) {
+  flex: 1 1 100px;
+  min-width: 0;
+}
+/* RC5 supplies the compact grid, progress width and busy/disabled semantics. */
+body[data-dsh-linpianpian] ${updateIndicator} {
+  margin-inline-start: auto;
+  background: var(--lpp-lacquer-2);
+  border-color: var(--lpp-gold);
+  color: var(--lpp-ivory) !important;
+}
+body[data-dsh-linpianpian] ${updateIndicator} * { color: inherit !important; }
+body[data-dsh-linpianpian] ${updateIndicator}[aria-disabled='false']:hover {
+  background: var(--lpp-lacquer-1);
+  border-color: var(--lpp-gold-hi);
+}
+body[data-dsh-linpianpian] ${updateIndicator}:focus-visible {
+  outline: 2px solid var(--lpp-gold-hi);
+  outline-offset: 2px;
+}
+body[data-dsh-linpianpian] [data-slot='sidebar.toggle.badge'] [role='img'][class*='_badge'] {
+  background: var(--lpp-gold-hi);
+  box-shadow: 0 0 0 1px var(--lpp-lacquer-3);
 }
 html[data-windows-titlebar] body[data-dsh-linpianpian]:has([data-sidebar-collapsed='true'])
   [data-skin-chrome='sidebar-frame'] { display: none; }

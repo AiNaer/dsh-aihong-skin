@@ -35,8 +35,8 @@ test('approved scene artwork retains native canvases and transparent characters'
   for (const [name, width, height, alpha] of [
     ['lpp-bg-day.webp', 1672, 941, false],
     ['lpp-bg-night.webp', 1672, 941, false],
-    ['lpp-char-left.webp', 1024, 1536, true],
-    ['lpp-char-right.webp', 1133, 1388, true],
+    ['lpp-char-left.webp', 845, 1860, true],
+    ['lpp-char-right.webp', 842, 1868, true],
     ['lpp-workspace-osmanthus.webp', 96, 96, true],
   ]) {
     const bytes = await readFile(new URL(`../assets/${name}`, import.meta.url))

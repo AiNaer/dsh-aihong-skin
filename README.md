@@ -2,16 +2,15 @@
 
 [简体中文](./README.zh-CN.md)
 
-A standalone presentation-only skin for DeepSeek Harness Web UI. Version 0.3.0
-synchronizes the release with the current development revision: bottom-position
-composer support, twelve customization settings, osmanthus pending-signal tags,
-and Harness `0.2.2-rc.5` host adaptations. No backend, model or tool behavior
-is changed.
+A standalone presentation-only skin for DeepSeek Harness Web UI. Version 0.4.0
+adds two full-length portraits and a wider, frosted composer on the landing page.
+It fixes portrait transitions, desktop settings placement and sidebar update
+indicators. Backend, model and tool behavior stays unchanged.
 
 ## Install or update
 
 **This repository is directly installable as a DeepSeek Harness Web plugin.**
-The package is `dsh-linpianpian-skin`, currently `0.3.0`. Host/browser bundles,
+The package is `dsh-linpianpian-skin`, currently `0.4.0`. Host/browser bundles,
 the Cordis patch and embedded artwork are included. Regular installation needs
 no build, Python, artwork generation or `prepare` script. Harness loads the
 plugin; this is not a standalone application.
@@ -58,10 +57,10 @@ or `pnpm build`. Rebuild only after editing source files.
 **B. Install from GitHub without cloning.**
 
 ```sh
-npx @deepseek-ai/dsh plugin --profile web add github:AiNaer/dsh-linpianpian-skin#master
+npx @deepseek-ai/dsh plugin --profile web add github:AiNaer/dsh-linpianpian-skin#main
 ```
 
-`master` is the current default branch. For a repeatable installation, replace
+`main` is the current default branch. For a repeatable installation, replace
 it with an existing tag or full commit SHA. A package version does not imply
 that a matching Git tag exists.
 
@@ -72,7 +71,7 @@ Run in PowerShell, using your actual checkout path:
 ```powershell
 Set-Location 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin'
 pnpm pack --pack-destination .
-npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.3.0.tgz'
+npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.4.0.tgz'
 ```
 
 After version changes, use the filename printed by `pnpm pack`. Keep the archive
@@ -160,17 +159,19 @@ First-time installs do not need a remove step.
 To uninstall, use the same remove command and restart Harness. The original UI
 returns if no other skin is active.
 
-Installation verification (2026-12-04): Harness CLI `0.2.2-rc.5`, Node.js
-`24.16.0`, and pnpm `11.22.0`; an archive install into the isolated
-`skin-preview` profile passed, including automatic bundle registration and the
-installed runtime-file fingerprint. All 36 tests in `pnpm check` passed.
-This installation check did not launch a browser; follow step 4 to verify the UI.
-GitHub installation was not exercised in this check.
+On 2026-12-14 the 0.4.0 archive installed and registered in an isolated
+`skin-preview` Web profile. Its runtime files matched the local build.
+All 39 tests in `pnpm check` passed. Chrome showed no horizontal overflow at
+1500, 1180 or 760 pixels. Checks also covered dark mode, sidebar collapse and
+expansion, settings and the right workbench. GitHub and desktop installations
+were outside this check.
 
 ## Features
 
 - Matched 1672 × 941 day/night waterside-library scenes, contained in the chat area.
-- Refined transparent characters that move aside for active chats, settings and narrow layouts.
+- On wide screens the fan portrait on the left and the over-the-shoulder portrait
+  on the right share a height and baseline. Both shrink to 85% in active chats.
+- Medium layouts keep the right portrait. Narrow screens and settings hide both.
 - Pine-soot green, gilt and warm ivory surfaces with readable light/dark palettes.
 - Fixed-density embroidered composer rails and an independent jade emblem.
 - Complete osmanthus button frames, workspace ribbon, fine selected-session
@@ -183,8 +184,9 @@ GitHub installation was not exercised in this check.
 
 ## Customization and compatibility
 
-A compatible skin manager exposes twelve protocol-v2 settings (verified with
-`@smalltailqwq/dsh-client-ui-skin-deep-whale-manager@0.1.11`):
+A compatible skin manager exposes twelve protocol-v2 settings on the Web.
+Desktop exposes eleven because the host positions the settings window.
+Earlier checks used `@smalltailqwq/dsh-client-ui-skin-deep-whale-manager@0.1.11`.
 
 | Setting | Default | Behavior |
 |---|---|---|
@@ -196,7 +198,7 @@ A compatible skin manager exposes twelve protocol-v2 settings (verified with
 | Night scene dimming | On | Lowers ground reflection and character brightness in dark active chats |
 | Message body font | System default | Optional local Song serif; titles, code and the editor stay unchanged |
 | Show study background | On | Plain paper / pine-soot surfaces; characters stay independent |
-| Centered wide-screen settings | Off | Centers the settings pane on wide screens; narrow screens follow the host |
+| Centered wide-screen settings (Web only) | Off | Centers the settings pane on wide screens. Narrow screens follow the host. |
 | Show characters | On | Controls both decorative characters |
 | Quiet-art schedule | Disabled | Hides or shows characters by local time |
 | Composer display | Always | Empty capsule, hide on scroll up / show on down, or end-of-message only |
@@ -207,9 +209,9 @@ reply show an osmanthus tag that persists when the garland is turned off.
 Existing values use additive defaults; no fonts or external images are downloaded.
 **dshmarket 1.45.1 alone does not implement this configuration interface.**
 
-The synchronized implementation was verified against Harness `0.2.2rc5` and Cordis
-`4.0.1` on the Web profile. The compatibility field records that verification,
-not a promise for every newer preview build. Recheck after host upgrades.
+The Web check used Harness `0.2.2-rc.5` with host-provided Cordis `4.1.0`.
+pnpm reported a missing Cordis peer in the isolated profile during installation.
+Harness loaded the skin successfully. Recheck after host upgrades.
 
 ## Development
 

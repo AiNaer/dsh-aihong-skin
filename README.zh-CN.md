@@ -2,14 +2,14 @@
 
 [English](./README.md)
 
-面向 DeepSeek Harness Web UI 的独立显示层皮肤。0.3.0 将发布版同步至当前开发版：
-新增底部输入框模式支持、十二项个性化设置与桂枝待处理签，并适配 Harness
-`0.2.2-rc.5` 宿主界面，不修改后端、模型或工具行为。
+面向 DeepSeek Harness Web UI 的独立显示层皮肤。0.4.0 换用两张全身立绘，
+加宽首页输入框并加入磨砂底板，修复人物转场、桌面端设置窗口定位和侧栏更新提示的显示问题。
+皮肤不修改后端、模型或工具行为。
 
 ## 安装与更新
 
 **本仓库可以直接作为 DeepSeek Harness 的 Web 插件安装。** 当前包名为
-`dsh-linpianpian-skin`，版本为 `0.3.0`。仓库已包含 `lib/index.js`、
+`dsh-linpianpian-skin`，版本为 `0.4.0`。仓库已包含 `lib/index.js`、
 `lib/client.js`、`cordis.patch.yml` 和内嵌美术资源；普通安装无需编译、Python、
 重新生图或烘焙，也不执行 `prepare`。它不是独立应用，需要由 Harness 加载。
 
@@ -54,10 +54,10 @@ pnpm 11 会把这种目录安装记录为 `link:`，因此安装后不要移动�
 **方式 B：直接从 GitHub 安装。**
 
 ```sh
-npx @deepseek-ai/dsh plugin --profile web add github:AiNaer/dsh-linpianpian-skin#master
+npx @deepseek-ai/dsh plugin --profile web add github:AiNaer/dsh-linpianpian-skin#main
 ```
 
-`master` 是当前默认分支。需要固定版本时，把 `master` 替换为实际存在的 tag 或
+`main` 是当前默认分支。需要固定版本时，把 `main` 替换为实际存在的 tag 或
 完整 commit SHA；不要把包版本号当作已经发布的 tag。此方式不要求先克隆仓库。
 
 **方式 C：先打包，再安装 `.tgz`（不依赖原仓库目录）。**
@@ -67,7 +67,7 @@ npx @deepseek-ai/dsh plugin --profile web add github:AiNaer/dsh-linpianpian-skin
 ```powershell
 Set-Location 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin'
 pnpm pack --pack-destination .
-npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.3.0.tgz'
+npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.4.0.tgz'
 ```
 
 升级版本后以 `pnpm pack` 输出的实际文件名为准。保留 `.tgz` 以便重装；
@@ -146,15 +146,16 @@ npx @deepseek-ai/dsh plugin --profile web remove dsh-linpianpian-skin
 
 卸载时执行同一条 remove 命令，然后重启 Harness；未启用其他皮肤时恢复原界面。
 
-安装验证记录（2026-12-04）：使用 Harness CLI `0.2.2-rc.5`、Node.js
-`24.16.0`、pnpm `11.22.0`，在独立的 `skin-preview` profile 下验证 `.tgz`
-安装、自动 bundle 注册及已安装运行时文件指纹。`pnpm check` 的 36 项测试通过。
-本次安装核验未启动浏览器，实际显示仍需按第 4 步检查；GitHub 安装方式未在此次实装验证。
+2026-12-14 在隔离的 `skin-preview` Web 配置中验证了 0.4.0 的 `.tgz` 安装、
+自动注册和运行时文件一致性。`pnpm check` 的 39 项测试全部通过。Chrome 实测
+1500、1180、760 像素三档宽度均无横向溢出，另检查了暗色模式、侧栏收放、
+设置窗口和右侧工作台。此次未验证 GitHub 安装或桌面客户端实装。
 
 ## 当前效果
 
 - 1672 × 941 临水藏书阁昼夜背景，背景与双人物随聊天区域适配。
-- 左侧精修探身人物与右侧捧花人物；活跃对话让位，设置与窄屏按规则隐藏。
+- 宽屏首页左侧团扇端立，右侧侧身回眸。两张立绘等高，裙摆对齐，进入对话后缩至 85%。
+- 中等宽度仅保留右侧立绘，窄屏或打开设置时隐藏双人物。
 - 松烟、鎏金与宣纸暖白配色，亮暗主题保持清楚可读。
 - 固定密度刺绣滑轨与独立桂花白玉章，花纹和绢面褶皱不随宽度拉伸。
 - 完整桂枝按钮饰框、当前工作区锦带、细金边会话选中态、贴边弧形花边和压暗的 Q 版人物。
@@ -164,8 +165,8 @@ npx @deepseek-ai/dsh plugin --profile web remove dsh-linpianpian-skin
 
 ## 个性化与兼容范围
 
-兼容的 skin-manager 提供十二项设置（本次验证使用
-`@smalltailqwq/dsh-client-ui-skin-deep-whale-manager@0.1.11`）：
+兼容的 skin-manager 在 Web 端提供十二项设置。桌面端由宿主决定设置窗口位置，
+因此只提供其余十一项。此前验证使用 `@smalltailqwq/dsh-client-ui-skin-deep-whale-manager@0.1.11`。
 
 | 设置 | 默认值 | 行为 |
 |---|---|---|
@@ -177,7 +178,7 @@ npx @deepseek-ai/dsh plugin --profile web remove dsh-linpianpian-skin
 | 夜间对话淡化背景与人物 | 开启 | 在暗色活跃对话中压低地面反光与人物亮度 |
 | 消息正文字体 | 系统默认 | 可选本地宋体；标题、代码、输入编辑器保持原样 |
 | 显示书斋背景 | 开启 | 关闭后为宣纸／松烟素色底面，人物独立控制 |
-| 宽屏设置面板居中 | 关闭 | 宽屏时居中显示设置窗口，窄屏跟随宿主布局 |
+| 宽屏设置面板居中（仅 Web） | 关闭 | 宽屏时居中显示设置窗口，窄屏跟随宿主布局 |
 | 显示双人物立绘 | 开启 | 控制两位装饰人物 |
 | 素书模式 | 不启用时段 | 按本机时间隐藏或显示立绘 |
 | 输入框显示方式 | 始终显示 | 可选空态胶囊、上滚隐藏／下滚显示、只在文末显示 |
@@ -187,8 +188,9 @@ npx @deepseek-ai/dsh plugin --profile web remove dsh-linpianpian-skin
 设置沿用 protocol v2，旧配置自动采用新增字段的默认值，不下载字体或外部图片。
 **仅安装 dshmarket 1.45.1 不会提供这些配置入口。**
 
-本次同步实现已在 Web profile 的 Harness `0.2.2rc5`、Cordis `4.0.1` 上验收。
-兼容字段只记录实际验证版本；宿主预览版升级后仍需重新检查。
+本次 Web 验证使用 Harness `0.2.2-rc.5` 和宿主提供的 Cordis `4.1.0`。
+独立配置安装时 pnpm 提示缺少 Cordis 对等依赖，宿主仍正常加载了皮肤。
+宿主预览版升级后应重新检查。
 
 ## 开发与构建
 

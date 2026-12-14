@@ -89,6 +89,36 @@ test('top trim follows the native header through resizing, replacement and remov
   assert.equal(offset(), '0px')
 })
 
+test('header replacement keeps both portraits mounted and lets the chat transition run', async t => {
+  const f = fixture()
+  t.after(f.close)
+  const pane = f.document.querySelector('main')
+  rect(pane, { width: 1280 })
+  const phase = pane.querySelector('[data-phase]')
+  const header = f.document.createElement('header')
+  header.innerHTML = '<span data-conversation-header-leading></span>'
+  pane.prepend(header)
+  const client = f.mount()
+  client.apply()
+  const portraits = [...pane.querySelectorAll('[data-lpp-character]')]
+  assert.equal(portraits.length, 2)
+  const observer = f.observers.find(o => o.targets.has(pane))
+  for (const next of ['hero', 'active', 'hero']) {
+    const replacement = header.cloneNode(true)
+    pane.querySelector('header').replaceWith(replacement)
+    phase.dataset.phase = next
+    await f.flush()
+    assert.ok(observer.targets.has(replacement))
+    observer.callback([{ target: replacement, borderBoxSize: [{ inlineSize: 1280, blockSize: 48 }] }])
+    assert.equal(f.document.body.hasAttribute('data-lpp-viewport-resizing'), false)
+    for (const portrait of portraits) {
+      assert.ok(pane.contains(portrait))
+      assert.equal(f.window.getComputedStyle(portrait).transform, next === 'active'
+        ? 'translateY(var(--lpp-portrait-floor)) scale(0.85)' : 'translateY(0) scale(1)')
+    }
+  }
+})
+
 test('layout ignores terminal, editor and backdrop mutations, batches structural changes in one frame', async t => {
   const f = fixture(); t.after(f.close)
   const main = f.document.querySelector('main'), side = f.document.querySelector('aside')
@@ -144,6 +174,24 @@ test('workspace hooks restore pre-existing values and do not erase later writes'
   client.dispose()
   assert.equal(workspace.getAttribute('data-lpp-workspace-row'), 'old')
   assert.equal(session.getAttribute('data-lpp-session-row'), 'successor')
+})
+
+test('desktop leaves settings placement to the host even with a saved Web preference', t => {
+  const f = fixture()
+  t.after(f.close)
+  f.dom.reconfigure({ url: 'dsh-app://app/' })
+  let definition
+  f.window.addEventListener('dsh:skin-customization-register-v2', e => { definition = e.detail.definition })
+  const client = f.mount()
+  client.apply()
+  assert.equal(definition.skinId, 'linpianpian')
+  assert.equal(definition.settings.length, 11)
+  assert.equal(definition.settings.some(setting => setting.key === 'centerSettings'), false)
+  definition.apply({ values: { centerSettings: true }, visibility: {} })
+  assert.equal(f.document.documentElement.hasAttribute('data-lpp-settings-layout'), false)
+  assert.ok(f.document.body.hasAttribute('data-lpp-desktop'))
+  client.dispose()
+  assert.equal(f.document.body.hasAttribute('data-lpp-desktop'), false)
 })
 
 test('customization supplies additive defaults, respects schedules, and restores owned root attributes', t => {
