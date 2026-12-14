@@ -15,18 +15,18 @@ DeepSeek Harness is a separate project by DeepSeek AI. This plugin is an
 independent community extension and does not include the DeepSeek Harness
 application itself.
 
-Third-party character material
-------------------------------
+Artwork and character references
+--------------------------------
 
-The Lin Pianpian character references originate from the 《哀鸿：城破十日记》
-fan project and Bilibili creator “露痴了么”. Refined portraits and the sidebar
-mascot retain that attribution. Their upstream provenance specifies local
-personal use and prohibits redistribution, commercial use or repackaging;
-they are not relicensed as AiNaer-original CC BY-NC material by this update.
-The selected production masters required for reproducible artwork baking are
-retained under assets/gen/. Draft images and generation-session documents are
-not part of the release repository; their removal does not alter attribution
-or the original restrictions.
+AiNaer created the Lin Pianpian skin. The current portraits show Lin Pianpian
+standing with a fan on the left and looking back on the right.
+
+Early character references came from the Lin-pian-pian fan project based on
+《哀鸿：城破十日记》. Credit for those references goes to Bilibili creator
+“露痴了么”. Please retain this attribution.
+
+The CC BY-NC 4.0 license in LICENSE-ASSETS.md covers AiNaer's original artwork.
+Third-party material remains subject to its rights holders' terms.
 
 Adapted software
 ----------------

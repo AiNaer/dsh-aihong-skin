@@ -249,6 +249,6 @@ the [release checklist](./docs/releasing.md).
 
 Original release software retains the [PolyForm Noncommercial license](./LICENSE).
 Original visual assets retain the [asset license](./LICENSE-ASSETS.md).
-Third-party character material and adapted code retain their own attribution and
-restrictions; those terms are not broadened by the release licenses. See
-[NOTICE](./NOTICE) for the character source and the retained MIT code notice.
+Third-party materials and adapted code retain their original terms.
+See [NOTICE](./NOTICE) for early character references and the MIT notice
+for adapted code.

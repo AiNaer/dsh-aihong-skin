@@ -226,6 +226,6 @@ pnpm check
 
 ## 许可与署名
 
-发布版原创代码继续使用 [PolyForm Noncommercial](./LICENSE)，原创素材沿用
-[素材许可](./LICENSE-ASSETS.md)。第三方角色素材和借鉴代码保留各自署名与限制，
-不会因本项目许可而获得更宽的授权。角色来源及保留的 MIT 代码声明见 [NOTICE](./NOTICE)。
+AiNaer 的原创代码采用 [PolyForm Noncommercial 1.0.0](./LICENSE)，原创美术素材采用
+[CC BY-NC 4.0](./LICENSE-ASSETS.md)。第三方素材和改编代码沿用各自的许可条款。
+早期角色参考来源及改编代码的 MIT 许可全文见 [NOTICE](./NOTICE)。

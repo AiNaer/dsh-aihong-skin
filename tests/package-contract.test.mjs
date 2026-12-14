@@ -61,6 +61,8 @@ test('manifest, skin metadata, and bundle patch describe the same client plugin'
   const patch = parse(await readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8'))
 
   assert.equal(skin.package, manifest.name)
+  assert.equal(skin.author, manifest.author)
+  assert.equal(manifest.license, 'SEE LICENSE IN LICENSE')
   assert.equal(manifest.peerDependencies['@deepseek-ai/dsh'], '0.2.2-rc.5 || 0.3.0-rc.2')
   assert.equal(manifest.peerDependenciesMeta['@deepseek-ai/dsh'].optional, true)
   assert.equal(skin.dshCompatibility, '0.3.0rc2')
@@ -74,6 +76,9 @@ test('manifest, skin metadata, and bundle patch describe the same client plugin'
   assert.equal(patch[0].insert[0].name, manifest.name)
   assert.equal(manifest.exports['./client'], './lib/client.js')
   for (const required of [
+    'LICENSE',
+    'LICENSE-ASSETS.md',
+    'NOTICE',
     'lib/index.js',
     'lib/client.js',
     'lib/client.js.map',

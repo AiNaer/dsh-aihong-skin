@@ -23,6 +23,6 @@ https://creativecommons.org/licenses/by-nc/4.0/legalcode.en
 ## Third-party exceptions
 
 This license applies only to assets for which AiNaer can grant the stated
-permissions. Third-party character references and derivatives retain their
-original attribution and restrictions listed in NOTICE. Copying or embedding
-an asset in generated output does not expand its original permissions.
+permissions. Third-party character references and derivatives remain subject
+to the original rights holders' terms. See [NOTICE](./NOTICE) for attribution.
+Embedding an asset in generated output does not expand its permissions.
