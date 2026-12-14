@@ -2,15 +2,14 @@
 
 [简体中文](./README.zh-CN.md)
 
-A standalone presentation-only skin for DeepSeek Harness Web UI. Version 0.4.0
-adds two full-length portraits and a wider, frosted composer on the landing page.
-It fixes portrait transitions, desktop settings placement and sidebar update
-indicators. Backend, model and tool behavior stays unchanged.
+A standalone presentation-only skin for DeepSeek Harness Web UI. Version 0.4.1
+supports Harness `0.3.0-rc.2` and retains support for `0.2.2-rc.5`.
+Backend, model and tool behavior stays unchanged.
 
 ## Install or update
 
 **This repository is directly installable as a DeepSeek Harness Web plugin.**
-The package is `dsh-linpianpian-skin`, currently `0.4.0`. Host/browser bundles,
+The package is `dsh-linpianpian-skin`, currently `0.4.1`. Host/browser bundles,
 the Cordis patch and embedded artwork are included. Regular installation needs
 no build, Python, artwork generation or `prepare` script. Harness loads the
 plugin; this is not a standalone application.
@@ -71,7 +70,7 @@ Run in PowerShell, using your actual checkout path:
 ```powershell
 Set-Location 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin'
 pnpm pack --pack-destination .
-npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.4.0.tgz'
+npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.4.1.tgz'
 ```
 
 After version changes, use the filename printed by `pnpm pack`. Keep the archive
@@ -85,6 +84,15 @@ Choose one method initially. This error means installation did not finish;
 resolve pnpm link permissions or leftover dependencies before starting Harness.
 
 ### 3. Activate and resolve other skins
+
+The skin can run on its own. To switch skins and customize them in Settings,
+install Deep Whale Skin Manager in the same profile. For Harness `0.3.0-rc.2`,
+use the following release candidate. Manager `0.1.11` returns `access-denied`
+on this host. Keep `0.1.11` if you use Harness `0.2.2-rc.5`.
+
+```sh
+npx @deepseek-ai/dsh plugin --profile web add --save-exact @smalltailqwq/dsh-client-ui-skin-deep-whale-manager@0.3.0-rc.1
+```
 
 Successful `plugin add` automatically registers the plugin in a regular Web
 profile; no manual Cordis edit is needed. **Only for profiles with dshmarket
@@ -159,12 +167,11 @@ First-time installs do not need a remove step.
 To uninstall, use the same remove command and restart Harness. The original UI
 returns if no other skin is active.
 
-On 2026-12-14 the 0.4.0 archive installed and registered in an isolated
-`skin-preview` Web profile. Its runtime files matched the local build.
-All 39 tests in `pnpm check` passed. Chrome showed no horizontal overflow at
-1500, 1180 or 760 pixels. Checks also covered dark mode, sidebar collapse and
-expansion, settings and the right workbench. GitHub and desktop installations
-were outside this check.
+On 2026-12-14 we installed the 0.4.1 archive in an isolated Web profile with
+Harness `0.3.0-rc.2` and Deep Whale Skin Manager `0.3.0-rc.1`. Switching to
+Su Lianyan, then Man Sui and back to Lin Pianpian left only the selected skin
+active. The settings page showed the expected build fingerprint and controls.
+All 39 tests in `pnpm check` passed. This check covered the Web archive only.
 
 ## Features
 
@@ -186,7 +193,7 @@ were outside this check.
 
 A compatible skin manager exposes twelve protocol-v2 settings on the Web.
 Desktop exposes eleven because the host positions the settings window.
-Earlier checks used `@smalltailqwq/dsh-client-ui-skin-deep-whale-manager@0.1.11`.
+See step 3 for the manager version that matches your Harness release.
 
 | Setting | Default | Behavior |
 |---|---|---|
@@ -209,9 +216,8 @@ reply show an osmanthus tag that persists when the garland is turned off.
 Existing values use additive defaults; no fonts or external images are downloaded.
 **dshmarket 1.45.1 alone does not implement this configuration interface.**
 
-The Web check used Harness `0.2.2-rc.5` with host-provided Cordis `4.1.0`.
-pnpm reported a missing Cordis peer in the isolated profile during installation.
-Harness loaded the skin successfully. Recheck after host upgrades.
+Harness supplies Cordis at runtime. A missing Cordis peer warning during
+installation can occur in an isolated profile. Follow step 4 to verify activation.
 
 ## Development
 

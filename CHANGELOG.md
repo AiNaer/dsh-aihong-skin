@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## 0.4.1 - 2026-12-14
+
+- Declare support for Harness `0.3.0-rc.2` and retain `0.2.2-rc.5`.
+- Update the compatibility label and build fingerprint for the standalone skin.
+- Document how to restore skin switching with Deep Whale Skin Manager
+  `0.3.0-rc.1` when the older manager returns `access-denied`.
+
 ## 0.4.0 - 2026-12-14
 
 - Sync the standalone Lin Pianpian skin with development revision `9e254eb5`.

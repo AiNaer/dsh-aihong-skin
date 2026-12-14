@@ -2,14 +2,14 @@
 
 [English](./README.md)
 
-面向 DeepSeek Harness Web UI 的独立显示层皮肤。0.4.0 换用两张全身立绘，
-加宽首页输入框并加入磨砂底板，修复人物转场、桌面端设置窗口定位和侧栏更新提示的显示问题。
+面向 DeepSeek Harness Web UI 的独立显示层皮肤。0.4.1 适配 Harness
+`0.3.0-rc.2`，同时保留对 `0.2.2-rc.5` 的支持。
 皮肤不修改后端、模型或工具行为。
 
 ## 安装与更新
 
 **本仓库可以直接作为 DeepSeek Harness 的 Web 插件安装。** 当前包名为
-`dsh-linpianpian-skin`，版本为 `0.4.0`。仓库已包含 `lib/index.js`、
+`dsh-linpianpian-skin`，版本为 `0.4.1`。仓库已包含 `lib/index.js`、
 `lib/client.js`、`cordis.patch.yml` 和内嵌美术资源；普通安装无需编译、Python、
 重新生图或烘焙，也不执行 `prepare`。它不是独立应用，需要由 Harness 加载。
 
@@ -67,7 +67,7 @@ npx @deepseek-ai/dsh plugin --profile web add github:AiNaer/dsh-linpianpian-skin
 ```powershell
 Set-Location 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin'
 pnpm pack --pack-destination .
-npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.4.0.tgz'
+npx @deepseek-ai/dsh plugin --profile web add 'D:\D盘工作台\dsh-aihong\dsh-linpianpian-skin\dsh-linpianpian-skin-0.4.1.tgz'
 ```
 
 升级版本后以 `pnpm pack` 输出的实际文件名为准。保留 `.tgz` 以便重装；
@@ -79,6 +79,15 @@ Windows 安装方式切换注意：本机 pnpm 11.22.0 验证中，本地目录�
 表示本次安装未完成，应先处理 pnpm 链接权限或残留依赖，再继续启动。
 
 ### 3. 启用皮肤与处理冲突
+
+皮肤可以独立显示。如需在设置页切换皮肤或调整个性化选项，请在同一 profile
+安装 Deep Whale 皮肤管理器。Harness `0.3.0-rc.2` 请用下面的候选版，
+管理器 `0.1.11` 在该宿主上会返回 `access-denied`。使用旧宿主
+`0.2.2-rc.5` 时保留管理器 `0.1.11`。
+
+```sh
+npx @deepseek-ai/dsh plugin --profile web add --save-exact @smalltailqwq/dsh-client-ui-skin-deep-whale-manager@0.3.0-rc.1
+```
 
 普通 Web profile 在 `plugin add` 成功后会自动注册插件，无需手工修改 Cordis 配置。
 **仅当目标 profile 已安装 dshmarket 时**，再运行互斥激活工具。
@@ -146,10 +155,10 @@ npx @deepseek-ai/dsh plugin --profile web remove dsh-linpianpian-skin
 
 卸载时执行同一条 remove 命令，然后重启 Harness；未启用其他皮肤时恢复原界面。
 
-2026-12-14 在隔离的 `skin-preview` Web 配置中验证了 0.4.0 的 `.tgz` 安装、
-自动注册和运行时文件一致性。`pnpm check` 的 39 项测试全部通过。Chrome 实测
-1500、1180、760 像素三档宽度均无横向溢出，另检查了暗色模式、侧栏收放、
-设置窗口和右侧工作台。此次未验证 GitHub 安装或桌面客户端实装。
+2026-12-14 在隔离的 Web 环境中安装 0.4.1 压缩包，使用 Harness `0.3.0-rc.2`
+和 Deep Whale 皮肤管理器 `0.3.0-rc.1`，实测林翩翩 → 苏怜烟 → 满穗 → 林翩翩。
+每次只有选中的皮肤生效，设置页显示的构建指纹和个性化选项均正确。
+`pnpm check` 的 39 项测试全部通过。本次发布包验证仅覆盖 Web 压缩包安装。
 
 ## 当前效果
 
@@ -166,7 +175,7 @@ npx @deepseek-ai/dsh plugin --profile web remove dsh-linpianpian-skin
 ## 个性化与兼容范围
 
 兼容的 skin-manager 在 Web 端提供十二项设置。桌面端由宿主决定设置窗口位置，
-因此只提供其余十一项。此前验证使用 `@smalltailqwq/dsh-client-ui-skin-deep-whale-manager@0.1.11`。
+因此只提供其余十一项。管理器和宿主的版本组合见第 3 步。
 
 | 设置 | 默认值 | 行为 |
 |---|---|---|
@@ -188,9 +197,8 @@ npx @deepseek-ai/dsh plugin --profile web remove dsh-linpianpian-skin
 设置沿用 protocol v2，旧配置自动采用新增字段的默认值，不下载字体或外部图片。
 **仅安装 dshmarket 1.45.1 不会提供这些配置入口。**
 
-本次 Web 验证使用 Harness `0.2.2-rc.5` 和宿主提供的 Cordis `4.1.0`。
-独立配置安装时 pnpm 提示缺少 Cordis 对等依赖，宿主仍正常加载了皮肤。
-宿主预览版升级后应重新检查。
+运行时由 Harness 提供 Cordis。在隔离环境安装时，pnpm 可能提示缺少 Cordis
+对等依赖，可按第 4 步确认皮肤是否实际加载。
 
 ## 开发与构建
 

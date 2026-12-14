@@ -1,0 +1,2 @@
+# Harness supplies the DSH runtime when it loads the skin.
+autoInstallPeers: false

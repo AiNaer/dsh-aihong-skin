@@ -61,7 +61,9 @@ test('manifest, skin metadata, and bundle patch describe the same client plugin'
   const patch = parse(await readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8'))
 
   assert.equal(skin.package, manifest.name)
-  assert.equal(skin.dshCompatibility, '0.2.2rc5')
+  assert.equal(manifest.peerDependencies['@deepseek-ai/dsh'], '0.2.2-rc.5 || 0.3.0-rc.2')
+  assert.equal(manifest.peerDependenciesMeta['@deepseek-ai/dsh'].optional, true)
+  assert.equal(skin.dshCompatibility, '0.3.0rc2')
   assert.equal(skin.wiring.bundleWired, true)
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.platform, 'web')
