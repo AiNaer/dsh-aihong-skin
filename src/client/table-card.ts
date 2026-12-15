@@ -13,7 +13,6 @@
  * 钩子改为 data-lpp-table-*，样式另见 skin.ts 的册页一节。
  */
 import { identity } from './identity'
-import type { Context } from '@deepseek-ai/cordis'
 
 export const LPP_TABLE_SELECTOR = '.md-table-wide'
 const SKIN_OWNER = identity.id
@@ -173,7 +172,7 @@ function borderInlineSize(entry: ResizeObserverEntry): number {
  * 在当前 body 上安装宽表格几何通道。重复调用幂等；一切观察与变更由返回的
  * disposer 拆除。
  */
-export function installLppTableCards(_ctx: Context): TableCardRuntime {
+export function installLppTableCards(): TableCardRuntime {
   const owner = Symbol('lpp-table-card-activation')
   const bindings = new Map<HTMLElement, TableBinding>()
   const candidates = new Map<HTMLElement, TableCandidate>()

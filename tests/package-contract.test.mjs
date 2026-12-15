@@ -69,7 +69,7 @@ test('manifest, skin metadata, and bundle patch describe the same client plugin'
   assert.equal(skin.wiring.bundleWired, true)
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.platform, 'web')
-  assert.deepEqual(manifest.dsh.client.inject, [])
+  assert.deepEqual(manifest.dsh.client.inject, ['@deepseek-ai/dsh-client-ui-settings'])
   assert.equal(patch.length, 1)
   assert.equal(patch[0].insert.length, 1)
   assert.equal(patch[0].insert[0].id, skin.wiring.id)
@@ -78,6 +78,8 @@ test('manifest, skin metadata, and bundle patch describe the same client plugin'
   for (const required of [
     'LICENSE',
     'LICENSE-ASSETS.md',
+    'assets/aihong.png',
+    'locale/*.json',
     'NOTICE',
     'lib/index.js',
     'lib/client.js',
@@ -98,7 +100,7 @@ test('built artifacts expose the expected host and browser entry points', async 
 
   const client = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
   assert.match(client, /^window\.__ModuleLoader__\.load\(\{/)
-  assert.match(client, /id: "dsh-linpianpian-skin"/)
+  assert.match(client, /id: "dsh-aihong-skin"/)
   assert.match(client, /exports\.apply = apply/)
   assert.match(client, /backgroundDay/)
   assert.match(client, /backgroundNight/)

@@ -1,32 +1,26 @@
-Lin Pianpian Skin — Project Notice
-==================================
+DSH aihong — Project Notice
+===========================
 
 Required Notice: Copyright (c) 2026 AiNaer
 
-Software source code is licensed under the PolyForm Noncommercial License
-1.0.0 in LICENSE. Original visual assets are licensed under CC BY-NC 4.0 as
-described in LICENSE-ASSETS.md. Third-party exceptions below retain their own terms.
-
-The repository may be used, modified, and redistributed for noncommercial
-purposes under those terms. Commercial use requires separate written
-permission from the copyright holder.
-
-DeepSeek Harness is a separate project by DeepSeek AI. This plugin is an
-independent community extension and does not include the DeepSeek Harness
-application itself.
+Original software is licensed under PolyForm Noncommercial 1.0.0 in LICENSE.
+See LICENSE-ASSETS.md for separate artwork terms. Third-party rights and
+notices are retained. DSH aihong is an independent community extension.
+DeepSeek Harness itself is not included.
 
 Artwork and character references
 --------------------------------
 
-AiNaer created the Lin Pianpian skin. The current portraits show Lin Pianpian
-standing with a fan on the left and looking back on the right.
+DSH aihong is maintained by AiNaer. Early Lin Pianpian references came
+from the Lin-pian-pian fan project based on 《哀鸿：城破十日记》. Credit
+for those references goes to Bilibili creator “露痴了么”. The current skin
+uses the standing fan and over-the-shoulder portraits.
 
-Early character references came from the Lin-pian-pian fan project based on
-《哀鸿：城破十日记》. Credit for those references goes to Bilibili creator
-“露痴了么”. Please retain this attribution.
-
-The CC BY-NC 4.0 license in LICENSE-ASSETS.md covers AiNaer's original artwork.
-Third-party material remains subject to its rights holders' terms.
+Su Lianyan · 紫藤琴书斋 — the character reference and original-color
+mascot use author-supplied references related to 《哀鸿：城破十日记》.
+Man Sui · 烟雨行舟 — the portrait and game-scene references were
+provided by the author. The respective rights holders retain their rights.
+Please preserve these credits.
 
 Adapted software
 ----------------

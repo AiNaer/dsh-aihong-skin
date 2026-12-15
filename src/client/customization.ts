@@ -3,6 +3,7 @@ import {
   SKIN_CUSTOMIZATION_PROTOCOL,
   SkinAttributeProjector,
   type SkinCustomizationState,
+  type SkinCustomizationDefinition,
 } from './skin-customization'
 import { identity } from './identity'
 import { DomLease } from './dom-changes'
@@ -11,7 +12,11 @@ const ATTR_ART = 'data-lpp-art'
 const ATTR_COMPOSER_MODE = 'data-lpp-composer-mode'
 
 /** 注册皮肤设置项，并把由此产生的一切 DOM 变更收归皮肤所有（含卸载还原）。 */
-export function installLppCustomization(root: HTMLElement = document.documentElement): () => void {
+export function installLppCustomization(root: HTMLElement = document.documentElement, register: typeof exposeSkinCustomization = exposeSkinCustomization): () => void {
+  return register(createCustomization(root))
+}
+
+export function createCustomization(root: HTMLElement): SkinCustomizationDefinition {
   const desktop = location.protocol === 'dsh-app:'
   const styles = new DomLease()
   const projector = new SkinAttributeProjector(root)
@@ -41,7 +46,7 @@ export function installLppCustomization(root: HTMLElement = document.documentEle
     if (!desktop) projector.set('data-lpp-settings-layout', state.values.centerSettings === true ? 'centered' : 'docked')
   }
 
-  return exposeSkinCustomization({
+  return {
     protocol: SKIN_CUSTOMIZATION_PROTOCOL,
     skinId: identity.id,
     title: identity.title,
@@ -123,5 +128,5 @@ export function installLppCustomization(root: HTMLElement = document.documentEle
       },
     ],
     apply,
-  })
+  }
 }

@@ -1,0 +1,80 @@
+body[data-dsh-mansui] [data-lpp-character] {
+  bottom: 1%;
+  height: 86%;
+  max-height: 86%;
+  object-fit: contain;
+  transform: none;
+}
+body[data-dsh-mansui] [data-lpp-character='left'] {
+  left: 0;
+  object-position: left bottom;
+}
+body[data-dsh-mansui] [data-lpp-character='right'] {
+  right: 0;
+  object-position: right bottom;
+}
+body[data-dsh-mansui][data-lpp-chat-active] [data-lpp-character='left'] {
+  transform: translateX(-18%) scale(.82);
+}
+body[data-dsh-mansui][data-lpp-chat-active] [data-lpp-character='right'] {
+  transform: translateX(18%) scale(.82);
+}
+body[data-dsh-mansui] [data-phase='hero'] [data-composer-card] {
+  --lpp-hero-paper: 239 242 245;
+}
+body[data-dsh-mansui][data-lpp-dark-theme] [data-phase='hero'] [data-composer-card] {
+  --lpp-hero-paper: 38 49 63;
+}
+
+body[data-dsh-mansui] [data-lpp-character='left'] {
+  width: 22%;
+}
+body[data-dsh-mansui] [data-lpp-character='right'] {
+  width: 30%;
+}
+/* Keep both feet anchored to the deck as the stage enters and leaves hero. */
+body[data-dsh-mansui]:not([data-lpp-chat-active]) [data-lpp-character='left'] {
+  transform: scale(1.14);
+}
+body[data-dsh-mansui] [data-mansui-stage] {
+  container-type: size;
+}
+body[data-dsh-mansui]:not([data-lpp-chat-active]) [data-lpp-character='right'] {
+  /* The 2:3 portrait is fitted to a 30%-wide, 86%-high box at the deck line. */
+  --portrait-height: min(86cqh, calc(30cqw * 1.5));
+  --eave-bottom: calc(var(--lpp-conversation-header-bottom, 0px) + 60px);
+  transform: translateY(max(0px, calc(var(--eave-bottom) + var(--portrait-height) * 1.368 - 99cqh))) scale(1.368);
+}
+
+/* The host renders the version label in a portal above the update button. */
+body[data-dsh-mansui] [role='tooltip'][data-side] {
+  --dsw-alias-label-primary: #f4f7fb;
+  background-color: #293746;
+}
+body[data-dsh-mansui] [role='tooltip'][data-side] > span {
+  color: #f4f7fb !important;
+}
+
+/* Leave the mascot on the shared faded layer. Fit the footer artwork inside the frame. */
+body[data-dsh-mansui] [data-skin-chrome='sidebar-garland'] {
+  aspect-ratio: 720 / 54;
+  opacity: 1;
+}
+body[data-dsh-mansui] [data-skin-chrome='sidebar-garland'][data-pending] {
+  min-height: 25px;
+}
+
+body[data-dsh-mansui] [data-skin-chrome='top-trim'] {
+  background: var(--lpp-art-trim-top) left center / auto 10px repeat-x,
+    linear-gradient(180deg, #566678ed, #35465bec);
+}
+body[data-dsh-mansui] [data-skin-chrome='bottom-trim'] {
+  background: var(--lpp-art-trim-bottom) left center / auto 7px repeat-x,
+    linear-gradient(180deg, #526173ed, #38485cec);
+}
+body[data-dsh-mansui] [data-composer-card] > [data-skin-chrome='composer-rails'] {
+  --lpp-rail-top: 7px;
+  --lpp-rail-bottom: 7px;
+  --lpp-rail-side: 7px;
+  background-size: 23px 21px, 23px 21px, 23px 21px, 23px 21px;
+}

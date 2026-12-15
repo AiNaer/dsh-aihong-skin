@@ -6,7 +6,7 @@ import test from 'node:test'
 
 import { activateSkin, parseArgs } from '../scripts/activate-skin.mjs'
 
-const PACKAGE_NAME = 'dsh-linpianpian-skin'
+const PACKAGE_NAME = 'dsh-aihong-skin'
 const OTHER_SKIN = '@dsh-external/dsh-client-ui-skin-maid-atelier'
 
 async function writeJson(file, value) {

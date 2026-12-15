@@ -26,7 +26,7 @@ test('built client mounts once, shares duplicate applies, and restores the page'
   const dom = new JSDOM(`<!doctype html>
     <html>
       <head><title>Original Harness</title><link id="original-icon" rel="icon" href="/original.png"></head>
-      <body data-ds-dark-theme data-dsh-maid-atelier data-lpp-chat-active="legacy" style="--lpp-art-neutral: legacy; --lpp-background-light: legacy-bg; --lpp-art-composer-emblem: legacy-emblem; --lpp-art-composer-top-start: legacy-top">
+      <body data-ds-dark-theme data-lpp-chat-active="legacy" style="--lpp-art-neutral: legacy; --lpp-background-light: legacy-bg; --lpp-art-composer-emblem: legacy-emblem; --lpp-art-composer-top-start: legacy-top">
         <aside data-pane="sidebar"><div></div></aside>
         <main data-pane="conversation" data-phase="active"><div data-chat-flow></div><div data-composer-card><button>Send</button></div></main>
       </body>
@@ -53,7 +53,7 @@ test('built client mounts once, shares duplicate applies, and restores the page'
     },
   }
   window.eval(await readFile(CLIENT_BUNDLE, 'utf8'))
-  assert.equal(definition.id, 'dsh-linpianpian-skin')
+  assert.equal(definition.id, 'dsh-aihong-skin')
   const client = definition.factory(() => {
     throw new Error('The client bundle must be self-contained')
   })

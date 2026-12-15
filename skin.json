@@ -1,22 +1,23 @@
 {
-  "id": "linpianpian",
-  "name": "林翩翩 · 松烟鎏金书斋",
-  "nameEn": "Lin Pianpian · Pine-soot Study",
+  "id": "aihong",
+  "name": "DSH 哀鸿",
+  "nameEn": "DSH aihong",
   "author": "AiNaer",
-  "tagline": "松烟鎏金书斋、昼夜双场景与薄绢刺绣输入框",
-  "description": "背景、双人物与上下檐口随聊天区域适配；支持立绘时段、输入框胶囊、滚动显隐与文末显示、宽表格展卷、宋体正文、背景开关、宽屏设置居中、亮色消息背景亮度、简洁过程行、侧栏列表字体与密度、桂枝待处理签和夜间对话淡化。所有资源内嵌，人物纯装饰，卸载还原。",
+  "tagline": "三套国风皮肤，昼夜六景",
+  "description": "在设置中切换林翩翩、苏怜烟、满穗，分别保存外观与输入偏好。",
   "tags": [
-    "linpianpian",
-    "study",
+    "aihong",
     "guofeng",
-    "pine-soot",
-    "gilt"
+    "theme",
+    "linpianpian",
+    "sulianyan",
+    "mansui"
   ],
   "accent": "#c9a24a",
-  "bodyAttr": "data-dsh-linpianpian",
-  "package": "dsh-linpianpian-skin",
+  "bodyAttr": "data-dsh-aihong",
+  "package": "dsh-aihong-skin",
   "wiring": {
-    "id": "ui-skin-linpianpian",
+    "id": "ui-skin-aihong",
     "bundleWired": true
   },
   "preview": {

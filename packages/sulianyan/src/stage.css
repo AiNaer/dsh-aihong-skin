@@ -1,0 +1,122 @@
+/* The 836 × 1881 full-length portrait fits between the trims and beside the card. */
+body[data-dsh-sulianyan] [data-sulianyan-stage] {
+  container-type: size;
+  --sly-floor: 29px;
+  --sly-left-room: calc(100cqh - var(--lpp-conversation-header-bottom, 0px) - 64px - var(--sly-floor));
+  --sly-left-width: min(calc((100cqw - var(--lpp-hero-content-width)) / 2 - 32px),
+    calc(var(--sly-left-room) * 4 / 9), 610px);
+}
+body[data-dsh-sulianyan] [data-lpp-character='left'] {
+  left: 8px;
+  bottom: var(--sly-floor);
+  width: var(--sly-left-width);
+  height: auto;
+  object-fit: contain;
+  object-position: left bottom;
+  transform: translateY(0) scale(1);
+}
+body[data-dsh-sulianyan] [data-sulianyan-stage]::before {
+  left: 8px;
+  bottom: calc(var(--sly-floor) - 10px);
+  width: var(--sly-left-width);
+  height: 24px;
+}
+body[data-dsh-sulianyan]:is([data-lpp-scene-size='medium'], [data-lpp-scene-size='small']) [data-sulianyan-stage]::before {
+  display: none;
+}
+@media (max-width: 1180px) {
+  body[data-dsh-sulianyan] [data-sulianyan-stage]::before {
+    display: none;
+  }
+}
+@media (min-width: 861px) {
+  html:not([data-lpp-art='hidden']) body[data-dsh-sulianyan] [data-lpp-boot-error]::before {
+    justify-self: end;
+    width: min(calc(var(--lpp-boot-figure-height) * .5), calc(50vw - 268px));
+  }
+}
+body[data-dsh-sulianyan] [data-lpp-character='right'] {
+  width: min(31%, 54vh, 610px);
+  height: auto;
+  bottom: 1%;
+  max-height: 77%;
+  object-fit: contain;
+  object-position: right bottom;
+  transform: translateY(42px) scale(1.24);
+}
+/* Keep the seated portrait's face beside the card in a 1280px desktop window. */
+body[data-dsh-sulianyan]:not([data-lpp-chat-active]) [data-lpp-character='right'] {
+  width: min(31%, 54vh, 610px, max(15%, calc((100% - var(--lpp-hero-content-width)) * .54 - 8px)));
+}
+body[data-dsh-sulianyan][data-lpp-chat-active] [data-lpp-character='left'] {
+  transform: translateY(var(--sly-floor)) scale(.82);
+}
+body[data-dsh-sulianyan][data-lpp-chat-active] [data-lpp-character='right'] {
+  transform: translateX(18%) scale(.82);
+}
+
+/* Leave the mascot on the shared faded layer. Fit the footer artwork inside the frame. */
+body[data-dsh-sulianyan] [data-skin-chrome='sidebar-garland'] {
+  aspect-ratio: 1127 / 384;
+  opacity: 1;
+}
+
+/* Moon-white stationery and wisteria from the studio's own painted masters. */
+body[data-dsh-sulianyan] [data-skin-chrome='top-trim'] {
+  background: var(--lpp-art-trim-top) left top / auto 56px repeat-x,
+    linear-gradient(90deg, #62556e, #776780 34%, #665670 58%, #74647c);
+  box-shadow: 0 2px 6px #3129373b;
+}
+body[data-dsh-sulianyan] [data-skin-chrome='top-trim']::after {
+  top: 3px;
+  width: 244px;
+  height: 48px;
+  filter: none;
+}
+body[data-dsh-sulianyan] [data-skin-chrome='bottom-trim'] {
+  height: 25px;
+  background: var(--lpp-art-trim-bottom) left center / 266px 17px repeat-x,
+    linear-gradient(#e9e1ec, #f4eff4);
+  box-shadow: 0 -1px #96859f;
+}
+body[data-dsh-sulianyan][data-lpp-dark-theme] [data-skin-chrome='top-trim'] {
+  background-color: #342a3e;
+  background-image: var(--lpp-art-trim-top), linear-gradient(90deg, #32283b, #51415c, #392e42);
+}
+body[data-dsh-sulianyan][data-lpp-dark-theme] [data-skin-chrome='bottom-trim'] {
+  background-image: var(--lpp-art-trim-bottom), linear-gradient(#42354c, #32293a);
+}
+
+body[data-dsh-sulianyan]:not([data-lpp-dark-theme]) [data-composer-card] {
+  --lpp-composer-surface: linear-gradient(108deg, #faf8fcf7, #fffdfff7 52%, #f3edf6f7);
+}
+body[data-dsh-sulianyan] [data-phase='hero'] [data-composer-card] {
+  --lpp-hero-paper: 247 242 250;
+}
+body[data-dsh-sulianyan][data-lpp-dark-theme] [data-phase='hero'] [data-composer-card] {
+  --lpp-hero-paper: 40 32 49;
+}
+body[data-dsh-sulianyan] [data-composer-card] > [data-skin-chrome='composer-rails'] {
+  --lpp-flower-top: 48px;
+  --lpp-flower-bottom: 22px;
+  --lpp-rail-top: 8px;
+  --lpp-rail-bottom: 8px;
+  --lpp-rail-side: 8px;
+  background-size: auto var(--lpp-flower-top), auto var(--lpp-flower-top),
+    auto var(--lpp-flower-bottom), auto var(--lpp-flower-bottom);
+  background-position: left 3px top 3px, right 3px top 3px, left 3px bottom 3px, right 3px bottom 3px;
+}
+body[data-dsh-sulianyan] :is([data-lpp-composer-rail='top'], [data-lpp-composer-rail='bottom']) {
+  left: 0;
+  right: 0;
+}
+body[data-dsh-sulianyan] :is([data-lpp-composer-rail='left'], [data-lpp-composer-rail='right']) {
+  top: 0;
+  bottom: 0;
+}
+@container lpp-composer (max-width: 420px) {
+  body[data-dsh-sulianyan] [data-composer-card] > [data-skin-chrome='composer-rails'] {
+    --lpp-flower-top: 36px;
+    --lpp-flower-bottom: 17px;
+  }
+}

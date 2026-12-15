@@ -1,4 +1,4 @@
-/** Host loader entry for the browser-only Lin Pianpian skin plugin. */
+/** Host loader entry for the browser-only DSH aihong skins. */
 
 /** Provides no host-side behavior. */
 export function apply(): void {}

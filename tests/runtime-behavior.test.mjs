@@ -180,10 +180,9 @@ test('desktop leaves settings placement to the host even with a saved Web prefer
   const f = fixture()
   t.after(f.close)
   f.dom.reconfigure({ url: 'dsh-app://app/' })
-  let definition
-  f.window.addEventListener('dsh:skin-customization-register-v2', e => { definition = e.detail.definition })
   const client = f.mount()
   client.apply()
+  const definition = f.window.__dshAihongCollection.manager.definition
   assert.equal(definition.skinId, 'linpianpian')
   assert.equal(definition.settings.length, 11)
   assert.equal(definition.settings.some(setting => setting.key === 'centerSettings'), false)

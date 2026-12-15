@@ -958,9 +958,11 @@ body[data-dsh-linpianpian][data-lpp-sidebar-size='rail']
 
 /* ============ 10. hero 首页：松烟晨光中的序 ============ */
 
-/* RC5 declares the host width again on the phase's immediate body. */
+/* RC5 redeclares width on the immediate body. RC2 nests it under a layer,
+   so bind the same width at the seat without affecting active chats. */
 body[data-dsh-linpianpian] [data-phase='hero'],
-body[data-dsh-linpianpian] [data-phase='hero'] > [class*='_body'] {
+body[data-dsh-linpianpian] [data-phase='hero'] > [class*='_body'],
+body[data-dsh-linpianpian] [data-phase='hero'] [data-composer-seat] {
   --dsh-chat-content-width: var(--lpp-hero-content-width);
   --dsh-composer-card-max-width: calc(var(--dsh-chat-content-width) + 32px);
 }

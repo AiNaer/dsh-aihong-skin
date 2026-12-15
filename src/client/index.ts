@@ -246,6 +246,10 @@ function createSidebarMascot(): HTMLElement {
  * disposer returned through `ctx.effect`.
  */
 export function apply(ctx: Context): void {
+  mountSkin(ctx)
+}
+
+export function mountSkin(ctx: { effect(factory: () => () => void, label: string): unknown }, register?: Parameters<typeof installLppCustomization>[1]): void {
   const owner = window as WindowWithSkinMount
   const existingMount = owner[SKIN_MOUNT_KEY]
   if (existingMount !== undefined && !existingMount.disposed) {
@@ -478,7 +482,7 @@ export function apply(ctx: Context): void {
       else if (!foot) garland.remove()
     }
 
-    body.removeAttribute(INCOMPATIBLE_SKIN_ATTRIBUTE)
+    if (!register) body.removeAttribute(INCOMPATIBLE_SKIN_ATTRIBUTE)
     setBody(SKIN_BODY_ATTRIBUTE, '')
     flag('data-lpp-desktop', location.protocol === 'dsh-app:')
     setArt('--lpp-paper-texture', LINPIANPIAN_ART.paperTexture)
@@ -504,12 +508,12 @@ export function apply(ctx: Context): void {
     setArt('--lpp-art-trim-bottom', LINPIANPIAN_ART.trimBottom)
 
     // 皮肤设置项（皮肤中心）与输入卡空态胶囊/滚动显隐三个自含模块
-    disposeCustomization = installLppCustomization()
+    disposeCustomization = installLppCustomization(document.documentElement, register)
     disposeComposerCapsule = installLppComposerCapsule(body)
     disposeComposerScroll = installLppComposerScroll(body)
     disposeComposerDismiss = installLppComposerDismiss(body)
     disposeTerminalPerformance = installLppTerminalPerformance(body)
-    tableCards = installLppTableCards(ctx)
+    tableCards = installLppTableCards()
     settingsNavigation = createLppSettingsNavigation(body)
     disposeBootError = installLppBootError()
     document.title = SKIN_TITLE
@@ -534,7 +538,7 @@ export function apply(ctx: Context): void {
     })
 
     const syncProjectedState = (): void => {
-      if (body.hasAttribute(INCOMPATIBLE_SKIN_ATTRIBUTE)) {
+      if (!register && body.hasAttribute(INCOMPATIBLE_SKIN_ATTRIBUTE)) {
         body.removeAttribute(INCOMPATIBLE_SKIN_ATTRIBUTE)
       }
       const pane = document.querySelector(CONVERSATION_PANE_SELECTOR)
