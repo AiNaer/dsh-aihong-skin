@@ -16,5 +16,5 @@ session data.
 ## Trust model
 
 DeepSeek Harness plugins run as code trusted by the Harness process and Web UI.
-Review the source and pin a commit before installing. This skin is designed to
+Review the source and pin a commit before installing. This collection stores per-skin preferences locally. It is designed to
 perform presentation-only DOM and CSS work and makes no runtime network calls.

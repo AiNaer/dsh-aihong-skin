@@ -1,33 +1,7 @@
 # Release checklist
 
-1. Confirm that software files are covered by `LICENSE`, visual assets by
-   `LICENSE-ASSETS.md`, and the required copyright line remains in `NOTICE`.
-2. Update `version` in `package.json` and the compatibility section in both
-   READMEs.
-3. Run the full local gate:
-
-   ```sh
-   pnpm install --frozen-lockfile
-   pnpm generate:art
-   pnpm check
-   ```
-
-4. Inspect `pnpm pack --dry-run`. It must contain the manifest, DSH patch,
-   metadata, build fingerprint, light/dark previews, activation helper,
-   notices, prebuilt host/browser files, and client source map. It
-   must not contain raw development assets or `node_modules`.
-5. Test an isolated profile installation with the current DSH release:
-
-   ```sh
-   dsh plugin --profile skin-preview add /absolute/path/to/dsh-linpianpian-skin
-   ```
-
-6. Verify the landing page, active conversation, settings, light/dark mode,
-   sidebar rail/resizing, workbench overlay, and a narrow viewport.
-7. Commit the rebuilt `lib/` artifacts and `skin.build.json` with the source
-   change when a release commit is requested. Record the source revision and
-   notable changes in CHANGELOG.md.
-8. Create a signed version tag and GitHub release. Recommend tag or commit-SHA
-   installs in release notes.
-9. Add the `dsh-plugin` GitHub repository topic for official ecosystem
-   discoverability.
+1. Review the artwork terms, third-party notices and media permissions. Confirm the version, host compatibility, single registration and installer examples. Never include design archives or private records in the published tarball.
+2. In a clean checkout with no adjacent development repository run `pnpm install --frozen-lockfile` and `pnpm check`. Review the generated files. Run `pnpm pack` and check its contents and SHA-256.
+3. Create separate disposable DSH homes. Use the Desktop CLI with the desktop profile after initializing and fully quitting the isolated app. Use the normal Web profile for Web. Install just the archive. Verify light/dark cards, settings, persistence, repeated switching, chat, narrow layouts and uninstall. Keep screenshots free of actual workspace paths or personal messages.
+4. Check README links, `screenshots.json`, translations, repository identity and tarball allowlist. Record the exact versions and any warnings. The package source is [AiNaer/dsh-aihong-skin](https://github.com/AiNaer/dsh-aihong-skin).
+5. After separate release approval, publish the reviewed revision, tag and archive. Verify the exact GitHub install and npm version before advertising either. Only then enable topic-based discovery and submit catalog entries.

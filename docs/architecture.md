@@ -1,99 +1,15 @@
-# Architecture
+# DSH aihong architecture
 
-The package has two runtime faces joined by the DeepSeek Harness client-plugin
-loader.
+The package exports a single host entry and a single prebuilt Web client factory. Both Desktop and Web load the same client. The host entry provides no services. The client uses the host's React instance via the client module loader and registers its only preferences page through the `settings.section` slot. The slot remains available when the default appearance is selected.
 
-```text
-package.json dsh.bundle
-        |
-        v
-cordis.patch.yml ---- inserts ----> dsh-linpianpian-skin host row
-                                         |
-                          package.json dsh.client.platform=web
-                                         |
-                    +--------------------+--------------------+
-                    |                                         |
-                    v                                         v
-             lib/index.js                              lib/client.js
-          host apply() (empty)             __ModuleLoader__.load(factory)
-                                                              |
-                                                              v
-                                                     client apply(ctx)
-                                                              |
-                                      CSS + DOM + state projection effects
-                                                              |
-                                                              v
-                                                disposer restores the page
-```
+## Build boundary
 
-## Package contract
+`tsdown.config.ts` reads the identity, palette, stage CSS and baked WebP/PNG files for each additional scene. The virtual modules bind those inputs to the shared client code at build time. They never import another skin package at runtime. No remote artwork, postinstall hook, sibling checkout or external manager is required. The six card thumbnails are embedded in the JS bundle. The source map omits embedded source copies.
 
-- `package.json#dsh.bundle.patch` points to `./cordis.patch.yml`.
-- The patch contains one `insert` row whose package name matches the manifest.
-- `package.json#dsh.client.platform` is `web`.
-- `exports["./client"]` points to the built browser artifact.
-- The client artifact registers exactly the package id declared in the
-  manifest.
-- Prebuilt artifacts are committed and included in `files`; there is no
-  `prepare` script, so a GitHub install requires no build authorization.
+## State and switching
 
-`tests/package-contract.test.mjs` verifies these relationships.
+The collection defaults to Lin Pianpian. Each window holds a reference-counted controller. It keeps only one active scene and owns that scene's cleanup. Switching releases listeners, animation frames, CSS, scheduled visibility updates, object URLs and owned nodes. If a scene fails to mount, the controller tries the previous selection and falls back to the host UI. A detected conflicting legacy skin pauses the collection until disabled.
 
-## Browser lifecycle
+`dsh.aihong.preferences.v1` stores only the selected id and per-skin options on the current origin. If that key is absent, the plugin reads compatible fields from `dsh.skin-manager.preferences.v2` without writing back. Invalid selections fall back to Lin Pianpian. An unavailable storage backend leaves in-memory controls usable. Cross-midnight visibility intervals use local time.
 
-The browser `apply(ctx)` function owns one shared mount per window. Multiple
-Cordis applies increment a reference count, so duplicate activation does not
-duplicate artwork or style tags. The last disposer:
-
-- disconnects all `MutationObserver` and `ResizeObserver` instances;
-- cancels timers and event listeners;
-- restores every body attribute and inline property it changed;
-- removes every owned node and stylesheet;
-- restores the page title and `theme-color` meta state.
-
-`tests/client-lifecycle.test.mjs` exercises mount sharing and cleanup in jsdom.
-
-## Asset pipeline
-
-1. `scripts/bake-art.py` creates compact WebP assets under `assets/`.
-2. `scripts/generate-art.mjs` converts the baked assets and the local paper
-   texture into data URIs in `src/client/art.generated.ts`.
-3. `tsdown` bundles the data, CSS string, and lifecycle code into the single
-   `lib/client.js` artifact served by Harness.
-
-The installed skin therefore makes no asset fetches at runtime.
-
-The current release includes the Linshui library scene masters, selected
-refined characters, composer embroidery pieces and osmanthus sidebar masters.
-`sidebar_art.py` is called by the main baker. Fixed caps and mirrored repeat
-strips preserve floral and fabric density across sidebar widths.
-
-The local paper texture is part of this repository. Asset regeneration never
-reads a neighboring development checkout. The browser source map also contains
-only relative source names.
-
-## Build identity and release lineage
-
-`scripts/write-skin-build.mjs` hashes the two bundles, bundle patch and skin
-metadata. It reads the release repository identity from package.json so builds
-also work in a source archive or an initial checkout with no remote or HEAD.
-Only a clean Git root with a real commit can supply sourceCommit. Release
-lineage and notable changes are recorded in CHANGELOG.md.
-
-## Current client modules
-
-The shared mount places backgrounds, characters and trim inside the chat pane;
-the footer garland is re-seated on host replacement. DomLease preserves original
-attributes/styles, and regional mutation filtering avoids editor/terminal churn.
-Composer capsule and scroll modes, settings customization, wide-table expansion,
-boot-error decoration and terminal-width protection are independent disposables.
-Width-handle light follows host pointer variables and hover/drag state without
-adding interaction handlers. Decoration never intercepts native controls.
-
-## Compatibility boundary
-
-The skin intentionally targets semantic data attributes where DeepSeek Harness
-exposes them, with class-substring fallbacks for layout regions that currently
-lack a stable public slot. These fallbacks are the main compatibility risk
-while Harness remains in developer preview. Validate landing, active chat,
-settings, sidebar resizing, narrow viewport, and dark mode for each DSH release.
+Desktop uses `dsh-app:`, native settings positioning and CSS blob URLs with owned disposal. Web offers opt-in settings centering. The phase, pane, attachment, sidebar and composer selectors are version-sensitive. Recheck both platforms before extending compatibility.

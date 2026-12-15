@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.0 — Local release candidate
+
+- Rename the combined package to dsh-aihong-skin. The former standalone package is dsh-linpianpian-skin.
+- Ship Lin Pianpian, Su Lianyan and Man Sui together with three day/night scenes.
+- Switch in Settings → DSH aihong without a second plugin or a restart.
+- Remember each skin separately and read compatible legacy preferences once.
+- Desktop keeps its native settings layout. Web adds optional wide-screen centering.
+- Include bilingual titles, a seal icon, screenshots and per-collection artwork notices.
+
 ## 0.4.1 - 2026-12-14
 
 - Declare support for Harness `0.3.0-rc.2` and retain `0.2.2-rc.5`.
