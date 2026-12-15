@@ -33,7 +33,7 @@ import { identity } from './identity'
 
 const SKIN_OWNER = identity.id
 const SKIN_BODY_ATTRIBUTE = `data-dsh-${identity.id}`
-const SKIN_TITLE = `${identity.character} · DeepSeek Harness`
+const SKIN_TITLE = identity.character
 const SKIN_MOUNT_KEY = identity.mountKey
 const SKIN_SYSTEM_CHROME_COLOR = identity.chrome
 const INCOMPATIBLE_SKIN_ATTRIBUTE = 'data-dsh-maid-atelier'

@@ -66,7 +66,7 @@ test('built client mounts once, shares duplicate applies, and restores the page'
   assert.equal(body.hasAttribute('data-lpp-chat-active'), true)
   assert.equal(body.hasAttribute('data-lpp-dark-theme'), true)
   assert.equal(body.hasAttribute('data-dsh-maid-atelier'), false)
-  assert.equal(window.document.title, '林翩翩 · DeepSeek Harness')
+  assert.equal(window.document.title, '林翩翩')
   assert.equal(window.document.querySelectorAll('[data-lpp-background-stage]').length, 1)
   assert.equal(window.document.querySelectorAll('img[data-lpp-background]').length, 2)
   assert.equal(window.document.querySelectorAll('img[data-lpp-background="day"]').length, 1)

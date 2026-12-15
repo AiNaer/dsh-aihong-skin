@@ -1,8 +1,8 @@
 export const identity = {
   id: 'mansui',
   character: '满穗',
-  title: '满穗-烟雨行舟',
-  titleEn: 'Man Sui - A Boat in the Rain',
+  title: '满穗',
+  titleEn: 'Man Sui',
   mountKey: '__dshManSuiSkinMount',
   chrome: '#293443',
   garland: '麦穗',

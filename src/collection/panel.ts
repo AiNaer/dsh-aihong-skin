@@ -3,6 +3,9 @@ import type { SkinSetting, VisibilitySchedule } from '../client/skin-customizati
 import { ids } from './preferences'
 import previews from 'aihong:previews'
 import { css } from './style'
+import { identity as linpianpian } from '../client/identity'
+import { identity as sulianyan } from '../../packages/sulianyan/src/identity'
+import { identity as mansui } from '../../packages/mansui/src/identity'
 
 type Slots = {
   inject(name: string, setup: () => unknown): unknown
@@ -20,11 +23,7 @@ declare function require(name: 'react'): {
   useEffect(fn: () => () => void, deps: unknown[]): void
 }
 
-const names = [
-  ['林翩翩', '松烟鎏金书斋', 'Lin Pianpian', 'Pine-soot Study'],
-  ['苏怜烟', '紫藤琴书斋', 'Su Lianyan', 'Wisteria Studio'],
-  ['满穗', '烟雨行舟', 'Man Sui', 'A Boat in the Rain'],
-]
+const characters = { linpianpian, sulianyan, mansui }
 const zh = () => !document.documentElement.lang || /^zh/i.test(document.documentElement.lang)
 export function registerSection(slots: Slots, manager: Collection) {
   function Settings() {
@@ -68,15 +67,13 @@ function renderPanel(root: HTMLElement, model: Collection) {
   const status = el('div','','ah-status')
   status.role = 'status'
   const fields = el('div','','ah-fields')
-  const tiles = ids.map((id, i) => {
-    const [name, title, en, titleEn] = names[i]
+  const tiles = ids.map(id => {
+    const { title, titleEn } = characters[id]
     const card = button('', () => model.select(id),'ah-card')
     card.dataset.skin = id
     const image = el('img')
     image.alt = ''
-    const label = el('div')
-    label.append(el('b',t(name,en)),el('span',t(title,titleEn)))
-    card.append(image,label,el('i', t('当前','Active')))
+    card.append(image,el('b', t(title, titleEn)),el('i', t('当前','Active')))
     cards.append(card)
     return card
   })

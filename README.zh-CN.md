@@ -8,9 +8,9 @@
 
 | 皮肤 | 画面 | 实机预览 |
 | --- | --- | --- |
-| 林翩翩 · 松烟鎏金书斋 | 临水藏书阁、墨绿描金、桂枝花边 | [日](screenshots/linpianpian-light.webp) · [夜](screenshots/linpianpian-dark.webp) · [对话](screenshots/linpianpian-chat.webp) |
-| 苏怜烟 · 紫藤琴书斋 | 紫藤、琴案与扬州二十四桥 | [日](screenshots/sulianyan-light.webp) · [夜](screenshots/sulianyan-dark.webp) · [对话](screenshots/sulianyan-chat.webp) |
-| 满穗 · 烟雨行舟 | 白伞、银灰麦穗与江南雨舟 | [日](screenshots/mansui-light.webp) · [夜](screenshots/mansui-dark.webp) · [对话](screenshots/mansui-chat.webp) |
+| 林翩翩 | 临水藏书阁、墨绿描金、桂枝花边 | [日](screenshots/linpianpian-light.webp) · [夜](screenshots/linpianpian-dark.webp) · [对话](screenshots/linpianpian-chat.webp) |
+| 苏怜烟 | 紫藤、琴案与扬州二十四桥 | [日](screenshots/sulianyan-light.webp) · [夜](screenshots/sulianyan-dark.webp) · [对话](screenshots/sulianyan-chat.webp) |
+| 满穗 | 白伞、银灰麦穗与江南雨舟 | [日](screenshots/mansui-light.webp) · [夜](screenshots/mansui-dark.webp) · [对话](screenshots/mansui-chat.webp) |
 
 ![皮肤设置](screenshots/settings-light.webp)
 

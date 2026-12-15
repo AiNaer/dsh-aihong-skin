@@ -16,9 +16,7 @@ body[data-ds-dark-theme] .ah-settings { --ah-gold:#e1c487; color-scheme:dark }
 .ah-settings .ah-card {overflow:hidden;position:relative;text-align:left;border-radius:13px;padding:0}
 .ah-settings .ah-card[aria-pressed=true] {outline:2px solid var(--ah-gold);outline-offset:1px}
 .ah-settings .ah-card img {display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
-.ah-settings .ah-card div {padding:10px 13px}
-.ah-settings .ah-card b {font-size:17px;display:block}
-.ah-settings .ah-card span {font-size:12px;opacity:.75}
+.ah-settings .ah-card b {display:block;padding:10px 13px;font-size:17px;text-align:center}
 .ah-settings .ah-card i {display:none;position:absolute;right:7px;top:7px;border:1px solid #dab979;border-radius:5px;background:#153d32;color:#ffecb8;font:12px/1.7 system-ui;padding:0 7px}
 .ah-settings .ah-card[aria-pressed=true] i {display:block}
 .ah-settings .ah-status:not(:empty) {margin:16px 0;color:var(--ah-gold)}

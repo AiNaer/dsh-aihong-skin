@@ -37,7 +37,10 @@ const fixture = (t, conflict = false) => {
 test('single installation switches all scenes, migrates only matching settings and restores defaults', async t => {
   const {model,body,w,panel,dispose}=fixture(t)
   const original=w.localStorage.getItem(old)
-  assert.equal(panel.querySelectorAll('.ah-card').length,3)
+  const names = {linpianpian:'林翩翩', sulianyan:'苏怜烟', mansui:'满穗'}
+  const english = {linpianpian:'Lin Pianpian', sulianyan:'Su Lianyan', mansui:'Man Sui'}
+  const cards = [...panel.querySelectorAll('.ah-card')]
+  assert.deepEqual(cards.map(card=>card.textContent.replace('当前','')),Object.values(names))
   for(const image of panel.querySelectorAll('img')) assert.ok(image.src.length > 10000, 'non-empty card artwork')
   assert.equal(model.values.messageBrightness,71)
   assert.equal(model.definition.settings.length,12)
@@ -47,6 +50,9 @@ test('single installation switches all scenes, migrates only matching settings a
   for(const id of ['sulianyan','mansui','linpianpian']){
     panel.querySelector('[data-skin="'+id+'"]').click()
     assert.equal(model.selected,id)
+    assert.equal(w.document.title,names[id])
+    assert.equal(panel.querySelector('.ah-fields h3').textContent,names[id])
+    assert.equal(model.definition.titleEn,english[id])
     assert.equal(model.values.messageBrightness,({sulianyan:92,mansui:80,linpianpian:84})[id])
     assert.ok(body.hasAttribute('data-dsh-'+id))
     assert.equal(body.querySelectorAll('[data-lpp-background-stage]').length,1)
