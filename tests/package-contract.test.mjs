@@ -64,6 +64,8 @@ test('manifest, skin metadata, and bundle patch describe the same client plugin'
   assert.equal(skin.author, manifest.author)
   assert.equal(manifest.license, 'SEE LICENSE IN LICENSE')
   assert.equal(manifest.peerDependencies['@deepseek-ai/dsh'], '0.2.2-rc.5 || 0.3.0-rc.2')
+  assert.equal(manifest.engines.dsh, manifest.peerDependencies['@deepseek-ai/dsh'])
+  assert.equal(manifest.engines.node, '^22.19.0 || >=24.0.0')
   assert.equal(manifest.peerDependenciesMeta['@deepseek-ai/dsh'].optional, true)
   assert.equal(skin.dshCompatibility, '0.3.0rc2')
   assert.equal(skin.wiring.bundleWired, true)

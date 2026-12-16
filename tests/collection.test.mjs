@@ -92,6 +92,13 @@ test('failed switch restores previous skin without overwriting selection', t=>{
   assert.equal(JSON.parse(w.localStorage.getItem(key)).selected,'linpianpian')
 })
 
+test('market and host compatibility match the tested Harness releases', () => {
+  const manifest = JSON.parse(readFileSync(resolve(prefix + 'package.json'), 'utf8'))
+  assert.equal(manifest.engines.dsh, '0.2.2-rc.5 || 0.3.0-rc.2')
+  assert.equal(manifest.engines.dsh, manifest.peerDependencies['@deepseek-ai/dsh'])
+  assert.equal(manifest.peerDependenciesMeta['@deepseek-ai/dsh'].optional, true)
+})
+
 test('runtime package includes the two locale entries, licensed previews and no extra loader rows', () => {
   const read = file => readFileSync(resolve(prefix+file))
   const manifest = JSON.parse(read('package.json'))

@@ -2,7 +2,13 @@
 
 All notable changes to this project are documented here.
 
-## 1.0.0 — Local release candidate
+## 1.0.1
+
+- Simplify the skin names to 林翩翩, 苏怜烟 and 满穗 and refresh the day and night covers.
+- Declare the tested Harness releases in `engines.dsh` so markets can read the same range as the optional DSH peer dependency.
+- Document Windows Desktop `0.3.0-rc.2` and WebUI `0.3.0-rc.2` / `0.2.2-rc.5` separately.
+
+## 1.0.0 — 2026-12-15
 
 - Rename the combined package to dsh-aihong-skin. The former standalone package is dsh-linpianpian-skin.
 - Ship Lin Pianpian, Su Lianyan and Man Sui together with three day/night scenes.

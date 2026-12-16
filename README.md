@@ -16,21 +16,21 @@ An unofficial theme collection for DeepSeek Harness Desktop and Web. Install one
 
 [Light settings](screenshots/settings-light.webp) · [Desktop](screenshots/desktop.webp) · [Narrow Web](screenshots/web-narrow.webp) · [Night cover](preview/dark.webp)
 
-## Install 1.0.0
+## Install 1.0.1
 
-Supported Harness versions are `0.3.0-rc.2` and `0.2.2-rc.5`. Choose one installation method. Stop the target instance before CLI changes. Reopen it and enable the plugin after installation.
+Tested on Windows Desktop `0.3.0-rc.2` and WebUI `0.3.0-rc.2` and `0.2.2-rc.5`. Choose one installation method. Stop the target instance before CLI changes. Reopen it and enable the plugin after installation.
 
 **Desktop on Windows** — Launch Desktop once to initialize its profile, then quit it completely. From the folder containing the local archive, use the bundled CLI.
 
 ```powershell
 $cli = Join-Path $env:LOCALAPPDATA 'Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd'
-& $cli plugin --profile desktop add (Resolve-Path .\dsh-aihong-skin-1.0.0.tgz).Path
+& $cli plugin --profile desktop add (Resolve-Path .\dsh-aihong-skin-1.0.1.tgz).Path
 ```
 
 **Web UI** — Use the same DSH installation, `DSH_HOME` and profile that serve the UI. Substitute your actual profile for `web`.
 
 ```sh
-dsh plugin --profile web add ./dsh-aihong-skin-1.0.0.tgz
+dsh plugin --profile web add ./dsh-aihong-skin-1.0.1.tgz
 dsh web
 ```
 
@@ -40,7 +40,7 @@ dsh web
 dsh plugin --profile web add github:AiNaer/dsh-aihong-skin#main
 ```
 
-**npm** — Use `dsh-aihong-skin@1.0.0` only after publication. For updates, install the new version in the same profile, then restart. To remove it, disable or uninstall it on that profile’s Plugins page.
+**npm** — Use `dsh-aihong-skin@1.0.1` only after publication. For updates, install the new version in the same profile, then restart. To remove it, disable or uninstall it on that profile’s Plugins page.
 
 ## Migrate and switch
 
