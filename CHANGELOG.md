@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.2
+
+- Fix a missing **Settings → DSH aihong** entry and inactive skins after updating Harness to `0.3.0-rc.3`, `0.3.0-rc.4` or `0.3.0-rc.5`. The previous compatibility range caused Harness to skip the plugin at startup.
+- Keep `0.2.2-rc.5` and `0.3.0-rc.2` in both the engine and peer ranges. Artwork, client code and stored preferences are unchanged.
+
 ## 1.0.1
 
 - Simplify the skin names to 林翩翩, 苏怜烟 and 满穗 and refresh the day and night covers.

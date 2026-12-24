@@ -1,12 +1,12 @@
 {
   "name": "dsh-aihong-skin",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "DSH aihong · Three day and night skins for DeepSeek Harness with an integrated selector and independent preferences.",
   "type": "module",
   "packageManager": "pnpm@11.22.0",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": "0.2.2-rc.5 || 0.3.0-rc.2"
+    "dsh": "0.2.2-rc.5 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5"
   },
   "main": "lib/index.js",
   "exports": {
@@ -57,7 +57,7 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": "0.2.2-rc.5 || 0.3.0-rc.2",
+    "@deepseek-ai/dsh": "0.2.2-rc.5 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5",
     "@deepseek-ai/cordis": "^4.0.1"
   },
   "devDependencies": {
