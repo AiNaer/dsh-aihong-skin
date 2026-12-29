@@ -18,9 +18,9 @@
 
 ## 安装与更新
 
-如果升级 Harness 后「设置 → DSH 哀鸿」消失，请在原来的配置中安装 [1.0.2](https://github.com/AiNaer/dsh-aihong-skin/releases/tag/v1.0.2) 并重启 Harness。无需清除原有偏好。
+如果升级 Harness 后「设置 → DSH 哀鸿」消失，请在原来的配置中安装 [1.0.3](https://github.com/AiNaer/dsh-aihong-skin/releases/tag/v1.0.3) 并重启 Harness。无需清除原有偏好。
 
-本版通过了 Harness `0.3.0-rc.3`、`0.3.0-rc.4` 和 `0.3.0-rc.5` 的官方加载器检查。此前已实测 Windows Desktop `0.3.0-rc.2`、WebUI `0.3.0-rc.2` 和 `0.2.2-rc.5` 的界面。
+本版通过了 Harness `0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5` 和 `0.4.0-rc.1` 的官方加载器检查。此前已实测 Windows Desktop `0.3.0-rc.2`、WebUI `0.3.0-rc.2` 和 `0.2.2-rc.5` 的界面。
 
 本版通过 GitHub 分发。请选择一种安装方式，首次安装后在插件页启用。命令行安装前退出对应实例，完成后重新打开。切换皮肤无需重启。
 
@@ -28,13 +28,13 @@
 
 ```powershell
 $cli = Join-Path $env:LOCALAPPDATA 'Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd'
-& $cli plugin --profile desktop add (Resolve-Path .\dsh-aihong-skin-1.0.2.tgz).Path
+& $cli plugin --profile desktop add (Resolve-Path .\dsh-aihong-skin-1.0.3.tgz).Path
 ```
 
 **WebUI**　使用启动 Web 服务的同一套 DSH CLI、`DSH_HOME` 及 profile。自定义 profile 请替换 `web`。
 
 ```sh
-dsh plugin --profile web add ./dsh-aihong-skin-1.0.2.tgz
+dsh plugin --profile web add ./dsh-aihong-skin-1.0.3.tgz
 dsh web
 ```
 

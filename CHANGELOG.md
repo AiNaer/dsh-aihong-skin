@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.3
+
+- Restore **Settings → DSH aihong** on Harness `0.4.0-rc.1` by adding the release to both compatibility declarations. Earlier supported versions remain available.
+- Update the skin manager's compatibility label and build fingerprint. The artwork, client code and saved preferences are unchanged.
+
 ## 1.0.2
 
 - Fix a missing **Settings → DSH aihong** entry and inactive skins after updating Harness to `0.3.0-rc.3`, `0.3.0-rc.4` or `0.3.0-rc.5`. The previous compatibility range caused Harness to skip the plugin at startup.

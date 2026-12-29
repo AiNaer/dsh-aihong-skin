@@ -25,5 +25,5 @@
     "dark": "preview/dark.webp"
   },
   "order": 6,
-  "dshCompatibility": "0.3.0rc2"
+  "dshCompatibility": "0.4.0rc1"
 }
